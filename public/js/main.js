@@ -42,4 +42,19 @@ document.querySelectorAll('.section-title, .about-body, .card, .skill-group, .co
   revealObserver.observe(el);
 });
 
+// Award certificate lightbox
+const lightbox = document.querySelector('.lightbox');
+const lightboxImg = lightbox.querySelector('.lightbox-img');
+document.querySelectorAll('.award-thumb').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const img = btn.querySelector('img');
+    lightboxImg.src = img.src;
+    lightboxImg.alt = img.alt;
+    lightbox.showModal();
+  });
+});
+lightbox.querySelector('.lightbox-close').addEventListener('click', () => lightbox.close());
+// Click on the dimmed area (outside the image) closes it; Esc is handled by <dialog>
+lightbox.addEventListener('click', (e) => { if (e.target === lightbox) lightbox.close(); });
+
 document.getElementById('year').textContent = new Date().getFullYear();
