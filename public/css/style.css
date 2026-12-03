@@ -153,6 +153,24 @@ ul { margin: 0; padding: 0; list-style: none; }
   border-radius: calc(var(--radius) - 6px); border: 1px solid var(--border); background: var(--bg-alt);
 }
 .card-featured .card-thumb { aspect-ratio: 16 / 7; }
+/* 휴대폰 스크린샷 썸네일 (세로 화면 2장) */
+.card-shots {
+  display: flex; justify-content: center; align-items: flex-end; gap: 16px;
+  padding: 24px 16px 0; height: 300px; overflow: hidden;
+  border-radius: calc(var(--radius) - 6px); background: linear-gradient(160deg, #2a1f3d, #1a1326);
+}
+.card-shots img {
+  height: 100%; width: auto; max-width: 46%; object-fit: cover; object-position: top;
+  border-radius: 18px 18px 0 0; border: 3px solid #3a2c55; border-bottom: 0;
+}
+
+/* 휴대폰으로 보기 (QR) */
+.qr-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.qr-card { align-items: center; text-align: center; gap: 8px; padding: 28px 20px; }
+.qr-card img { width: 160px; height: 160px; image-rendering: pixelated; border-radius: 8px; background: #fff; padding: 8px; margin-bottom: 8px; }
+.qr-card strong { font-weight: 700; }
+.qr-card span { font-size: 0.88rem; color: var(--text-muted); }
+
 .card-links { display: flex; flex-wrap: wrap; gap: 8px; }
 .btn-sm { height: 40px; padding: 0 18px; font-size: 0.9rem; }
 
@@ -291,5 +309,8 @@ ul { margin: 0; padding: 0; list-style: none; }
   .card { padding: 24px; }
   .card-featured .card-title { font-size: 1.55rem; }
   .card-featured .card-thumb { aspect-ratio: 16 / 10; }
+  .card-shots { height: 240px; gap: 10px; }
+  .qr-grid { grid-template-columns: 1fr; }
+  .qr-card img { width: 128px; height: 128px; }
   .facts div { grid-template-columns: 88px 1fr; }
 }

@@ -1,0 +1,1233 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>레이더세이프 가상 화면 체험 | 김태진</title>
+  <meta name="description" content="Radar Safe(레이더세이프) Android 앱의 핵심 화면을 웹에서 직접 눌러 보는 가상 화면 데모" />
+  <meta name="theme-color" content="#1A1326" />
+  <link rel="icon" href="/radarsafe/app-icon.png" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <style>
+    /* 실제 앱(lib/theme/app_theme.dart)의 색상 그대로 */
+    :root {
+      --dark-plum: #2A1F3D;  /* 패널/카드 */
+      --lavender: #B69CFF;   /* 레이더 스캔·주요 액션 */
+      --cherry: #E5484D;     /* 위험 제보·경고 */
+      --ink: #1A1326;        /* 화면 배경 */
+      --panel2: #3A2C55;     /* 선택/활성 */
+      --on-lavender: #1E1233;
+      --dawn: #F3F0F8;       /* 주요 텍스트 */
+      --fog: #A99BBF;        /* 보조 텍스트 */
+      --fog-faint: #6E6084;  /* 비활성 */
+      --line: rgba(243, 240, 248, 0.09);
+      --safe: #3FB27F;
+      --warn: #F2C14E;
+      --font: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      --mono: ui-monospace, "SF Mono", Menlo, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: var(--font); color: var(--dawn); -webkit-font-smoothing: antialiased;
+      background: radial-gradient(1200px 600px at 70% -10%, #3a2c55 0%, transparent 60%), #0f0b17;
+      min-height: 100vh;
+    }
+    button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+    input, textarea { font: inherit; color: inherit; }
+    :focus-visible { outline: 2px solid var(--lavender); outline-offset: 2px; }
+
+    /* ===== 바깥 레이아웃: 설명 + 휴대폰 프레임 ===== */
+    .stage {
+      min-height: 100vh; display: grid; grid-template-columns: minmax(0, 380px) auto;
+      gap: 64px; align-items: center; justify-content: center; padding: 40px 24px;
+    }
+    .intro { max-width: 380px; }
+    .back { display: inline-flex; gap: 6px; color: var(--fog); text-decoration: none; font-size: 0.9rem; margin-bottom: 28px; }
+    .back:hover { color: var(--dawn); }
+    .intro-eyebrow { color: var(--lavender); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.12em; }
+    .intro h1 { font-size: 2rem; font-weight: 900; line-height: 1.3; margin: 10px 0 14px; }
+    .intro p { color: var(--fog); line-height: 1.7; font-size: 0.98rem; }
+    .intro ul { list-style: none; margin: 22px 0; display: grid; gap: 10px; }
+    .intro li { display: grid; grid-template-columns: 64px 1fr; gap: 10px; font-size: 0.92rem; color: var(--fog); line-height: 1.5; }
+    .intro li b { color: var(--dawn); font-weight: 700; }
+    .notice { margin-top: 18px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; font-size: 0.82rem; color: var(--fog); line-height: 1.6; background: rgba(42, 31, 61, 0.5); }
+
+    .phone {
+      width: 390px; height: 820px; max-height: calc(100vh - 48px); border-radius: 54px; padding: 12px;
+      background: linear-gradient(145deg, #2b2733, #0c0a10); position: relative;
+      box-shadow: 0 0 0 2px #3b3644, 0 40px 80px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+    }
+    .screen {
+      position: relative; width: 100%; height: 100%; border-radius: 42px; overflow: hidden;
+      background: var(--ink); display: flex; flex-direction: column;
+    }
+    .statusbar {
+      height: 40px; flex: none; display: flex; align-items: center; justify-content: space-between;
+      padding: 6px 28px 0; font-size: 0.82rem; font-weight: 600;
+    }
+    .statusbar .camera { width: 10px; height: 10px; border-radius: 50%; background: #000; box-shadow: 0 0 0 2px #15111c; }
+    .statusbar .icons { display: flex; gap: 5px; align-items: center; }
+    .appbar { flex: none; display: flex; align-items: center; gap: 9px; padding: 10px 20px 6px; }
+    .appbar img { width: 26px; height: 26px; border-radius: 7px; }
+    .appbar strong { font-weight: 900; font-size: 1rem; }
+    .appbar .demo-pill { margin-left: auto; font-size: 0.68rem; color: var(--lavender); border: 1px solid rgba(182, 156, 255, 0.4); border-radius: 999px; padding: 3px 8px; }
+
+    .content { flex: 1; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+    .content::-webkit-scrollbar { display: none; }
+    .view { display: none; padding: 8px 20px 28px; }
+    .view.active { display: block; animation: fade 0.2s ease; }
+    @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+    .eyebrow { color: var(--lavender); font-size: 12px; font-weight: 700; letter-spacing: 1.2px; }
+    .title { font-size: 24px; font-weight: 900; margin: 6px 0 6px; }
+    .subtitle { color: var(--fog); font-size: 12.5px; font-family: var(--mono); letter-spacing: 0.04em; }
+    .card { background: var(--dark-plum); border: 1px solid var(--line); border-radius: 16px; }
+    .section-h { font-size: 13px; font-weight: 800; color: var(--dawn); margin: 22px 0 10px; }
+    .muted { color: var(--fog); }
+    .faint { color: var(--fog-faint); }
+    .small { font-size: 12px; line-height: 1.55; }
+
+    /* 버튼 */
+    .btn-primary {
+      width: 100%; height: 52px; border-radius: 14px; background: var(--lavender); color: var(--on-lavender);
+      font-weight: 700; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-primary:disabled { background: var(--panel2); color: var(--fog-faint); cursor: not-allowed; }
+    .btn-outline {
+      width: 100%; height: 48px; border-radius: 14px; border: 1px solid var(--line); color: var(--dawn);
+      font-weight: 600; font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-danger { background: rgba(229, 72, 77, 0.14); border-color: rgba(229, 72, 77, 0.5); color: #ff8a8d; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 13px; border-radius: 999px;
+      background: var(--dark-plum); border: 1px solid var(--line); color: var(--fog); font-size: 13px; white-space: nowrap;
+    }
+    .chip[aria-pressed="true"] { background: rgba(229, 72, 77, 0.22); color: var(--cherry); border-color: rgba(229, 72, 77, 0.45); font-weight: 600; }
+    .chip.lav[aria-pressed="true"] { background: var(--panel2); color: var(--lavender); border-color: rgba(182, 156, 255, 0.5); }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    /* ===== 레이더 ===== */
+    .demo-loc { display: flex; align-items: center; gap: 10px; padding: 14px 16px; margin-top: 16px; font-size: 14px; font-weight: 700; }
+    .switch { margin-left: auto; width: 46px; height: 28px; border-radius: 999px; background: var(--lavender); opacity: 0.9; position: relative; }
+    .switch::after { content: ""; position: absolute; right: 4px; top: 4px; width: 20px; height: 20px; border-radius: 50%; background: var(--on-lavender); }
+    .seg { display: flex; margin: 16px auto 0; width: max-content; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+    .seg button { padding: 9px 20px; font-size: 14px; color: var(--fog); display: flex; gap: 6px; align-items: center; }
+    .seg button[aria-pressed="true"] { background: var(--panel2); color: var(--dawn); }
+    .radar-wrap { position: relative; margin: 16px auto 0; width: 100%; aspect-ratio: 1; }
+    .radar-wrap canvas { width: 100%; height: 100%; display: block; }
+    .radar-count {
+      position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%);
+      font-size: 12px; padding: 5px 11px; border-radius: 999px; background: rgba(26, 19, 38, 0.85); border: 1px solid var(--line); color: var(--fog);
+    }
+    .radar-count b { color: var(--cherry); }
+    .map-mock {
+      display: none; margin-top: 16px; aspect-ratio: 1; border-radius: 20px; overflow: hidden; position: relative;
+      background:
+        linear-gradient(90deg, transparent 47%, #d9d3e6 47% 53%, transparent 53%),
+        linear-gradient(0deg, transparent 30%, #d9d3e6 30% 35%, transparent 35%),
+        linear-gradient(0deg, transparent 72%, #e6e0ef 72% 75%, transparent 75%),
+        linear-gradient(90deg, transparent 18%, #e6e0ef 18% 21%, transparent 21%),
+        #f1edf6;
+    }
+    .map-mock .pin { position: absolute; width: 34px; height: 34px; margin: -17px; border-radius: 50%; border: 2px solid rgba(229, 72, 77, 0.35); display: grid; place-items: center; }
+    .map-mock .pin::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--cherry); }
+    .map-mock .me { position: absolute; left: 50%; top: 50%; width: 16px; height: 16px; margin: -8px; border-radius: 50%; background: #2f6bff; border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(47, 107, 255, 0.2); }
+    .map-mock .map-note { position: absolute; left: 10px; bottom: 10px; font-size: 11px; color: #5b5470; background: rgba(255, 255, 255, 0.85); padding: 3px 8px; border-radius: 6px; }
+    .legend { font-size: 11.5px; color: var(--fog-faint); text-align: center; line-height: 1.6; margin-top: 12px; }
+    .radius-row { display: flex; justify-content: center; gap: 8px; margin-top: 14px; }
+    .hazard-list { list-style: none; display: grid; gap: 8px; }
+    .hazard-item { display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center; padding: 12px 14px; text-align: left; width: 100%; }
+    .hazard-ico { width: 40px; height: 40px; border-radius: 12px; background: rgba(229, 72, 77, 0.16); color: var(--cherry); display: grid; place-items: center; font-weight: 800; }
+    .hazard-item .tag { font-weight: 700; font-size: 14px; }
+    .hazard-item .note { font-size: 12px; color: var(--fog); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 190px; }
+    .hazard-item .dist { font-family: var(--mono); font-size: 13px; color: var(--dawn); }
+    .empty { padding: 18px; text-align: center; font-size: 13px; color: var(--fog); }
+
+    /* ===== 제보 ===== */
+    .photo-box {
+      margin-top: 16px; height: 200px; border-radius: 16px; border: 1.5px dashed rgba(182, 156, 255, 0.45);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; width: 100%;
+      color: var(--fog); font-size: 14px; position: relative; overflow: hidden; background: var(--dark-plum);
+    }
+    .photo-box.taken { border-style: solid; border-color: var(--line); }
+    .photo-scene { position: absolute; inset: 0; display: none; }
+    .photo-box.taken .photo-scene { display: block; }
+    .photo-box.taken .photo-hint { position: absolute; right: 10px; bottom: 10px; font-size: 11px; background: rgba(0, 0, 0, 0.55); color: #fff; padding: 4px 8px; border-radius: 6px; }
+    .gps { display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--fog); font-family: var(--mono); margin-top: 10px; }
+    .gps .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--fog-faint); flex: none; }
+    .gps.ok .dot { background: var(--safe); }
+    .ai-card { margin-top: 12px; padding: 14px; display: none; }
+    .ai-card.show { display: block; }
+    .ai-card .ai-head { font-size: 12px; color: var(--lavender); font-weight: 700; }
+    .ai-row { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+    .ai-row strong { font-size: 15px; }
+    .ai-row button { margin-left: auto; height: 32px; padding: 0 14px; border-radius: 999px; background: var(--lavender); color: var(--on-lavender); font-weight: 700; font-size: 13px; }
+    .ai-row button[disabled] { background: var(--panel2); color: var(--lavender); }
+    .spinner { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--panel2); border-top-color: var(--lavender); animation: spin 0.8s linear infinite; display: inline-block; vertical-align: -2px; margin-right: 6px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    textarea.note-input {
+      width: 100%; min-height: 76px; resize: none; border-radius: 12px; border: 1px solid var(--line);
+      background: var(--dark-plum); padding: 12px 14px; font-size: 14px; outline: none;
+    }
+    textarea.note-input:focus { border-color: var(--lavender); }
+    textarea::placeholder, input::placeholder { color: var(--fog-faint); }
+    .voice { margin-top: 10px; display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--fog); padding: 12px 14px; }
+
+    /* ===== 동행 ===== */
+    .field-label { font-size: 12px; font-weight: 700; color: var(--fog); margin: 18px 0 8px; }
+    .mode-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .mode-grid button { height: 58px; border-radius: 12px; background: var(--dark-plum); border: 1px solid var(--line); font-size: 12.5px; color: var(--fog); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+    .mode-grid button b { font-family: var(--mono); font-size: 13px; color: var(--dawn); font-weight: 600; }
+    .mode-grid button[aria-pressed="true"] { background: var(--panel2); border-color: rgba(182, 156, 255, 0.5); color: var(--lavender); }
+    .eta-box { padding: 14px 16px; display: flex; align-items: baseline; gap: 10px; margin-top: 12px; }
+    .eta-box .clock { font-family: var(--mono); font-size: 22px; font-weight: 700; color: var(--lavender); }
+    .companion-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
+    .avatar { width: 38px; height: 38px; border-radius: 50%; background: var(--panel2); color: var(--lavender); display: grid; place-items: center; font-weight: 800; }
+    input[type="range"] { width: 100%; accent-color: var(--lavender); }
+    .consent { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; margin-top: 12px; font-size: 13px; }
+    .consent input { accent-color: var(--lavender); width: 18px; height: 18px; margin-top: 2px; flex: none; }
+    .active-card { padding: 20px; text-align: center; margin-top: 16px; }
+    .countdown { font-family: var(--mono); font-size: 44px; font-weight: 700; color: var(--lavender); margin: 6px 0; letter-spacing: 0.02em; }
+    .countdown.late { color: var(--cherry); }
+    .btn-col { display: grid; gap: 8px; margin-top: 14px; }
+    .sms-preview { margin-top: 12px; padding: 12px 14px; font-size: 12.5px; line-height: 1.6; color: var(--fog); white-space: pre-line; text-align: left; }
+
+    /* ===== 가이드 (채팅형) ===== */
+    .guide-intro { font-size: 13px; color: var(--fog); line-height: 1.6; margin-top: 4px; }
+    .chat { display: grid; gap: 10px; margin-top: 16px; }
+    .bubble { max-width: 88%; padding: 11px 14px; border-radius: 16px; font-size: 13.5px; line-height: 1.6; }
+    .bubble.me { justify-self: end; background: var(--lavender); color: var(--on-lavender); border-bottom-right-radius: 4px; font-weight: 600; }
+    .bubble.bot { background: var(--dark-plum); border: 1px solid var(--line); border-bottom-left-radius: 4px; max-width: 100%; }
+    .bubble.bot h4 { font-size: 12px; color: var(--lavender); margin: 10px 0 6px; }
+    .bubble.bot h4:first-child { margin-top: 0; }
+    .bubble.bot ul, .bubble.bot ol { padding-left: 18px; display: grid; gap: 4px; }
+    .bubble.bot .fact { color: var(--fog); font-size: 12.5px; }
+    .bubble.sos { background: rgba(229, 72, 77, 0.16); border-color: rgba(229, 72, 77, 0.5); }
+    .bubble .link-btn { margin-top: 10px; height: 36px; padding: 0 14px; border-radius: 10px; background: var(--panel2); color: var(--lavender); font-weight: 700; font-size: 13px; }
+    .guide-chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 0 4px; margin-top: 14px; }
+    .guide-chips::-webkit-scrollbar { display: none; }
+    .guide-form { display: flex; gap: 8px; margin-top: 10px; }
+    .guide-form input { flex: 1; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--dark-plum); padding: 0 14px; font-size: 14px; outline: none; min-width: 0; }
+    .guide-form input:focus { border-color: var(--lavender); }
+    .guide-form button { height: 44px; padding: 0 16px; border-radius: 12px; background: var(--lavender); color: var(--on-lavender); font-weight: 700; font-size: 14px; }
+    .guide-foot { font-size: 11.5px; color: var(--fog-faint); margin-top: 10px; line-height: 1.55; }
+
+    /* ===== MY ===== */
+    .profile { display: flex; align-items: center; gap: 14px; padding: 16px; margin-top: 16px; }
+    .profile .avatar { width: 52px; height: 52px; font-size: 20px; }
+    .trust { padding: 18px 16px; margin-top: 12px; }
+    .trust-score { display: flex; align-items: baseline; gap: 6px; }
+    .trust-score b { font-size: 40px; font-weight: 900; color: var(--lavender); font-family: var(--mono); }
+    .bar { height: 8px; border-radius: 999px; background: var(--panel2); margin-top: 10px; overflow: hidden; }
+    .bar i { display: block; height: 100%; width: 82%; background: linear-gradient(90deg, #8f74ff, var(--lavender)); border-radius: inherit; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+    .stats div { padding: 14px 8px; text-align: center; }
+    .stats b { display: block; font-size: 22px; font-family: var(--mono); }
+    .stats span { font-size: 12px; color: var(--fog); }
+    .menu { margin-top: 12px; }
+    .menu button { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 16px; font-size: 14px; border-bottom: 1px solid var(--line); text-align: left; }
+    .menu button:last-child { border-bottom: 0; }
+    .menu .code { font-family: var(--mono); color: var(--lavender); }
+
+    /* ===== 하단 탭 ===== */
+    .tabbar { flex: none; display: grid; grid-template-columns: repeat(5, 1fr); background: var(--ink); border-top: 1px solid var(--line); padding: 8px 6px 22px; }
+    .tabbar button { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11.5px; color: var(--fog-faint); padding: 4px 0; }
+    .tabbar button svg { width: 24px; height: 24px; }
+    .tabbar button[aria-selected="true"] { color: var(--lavender); font-weight: 700; }
+    .home-indicator { position: absolute; left: 50%; bottom: 8px; width: 120px; height: 4px; border-radius: 4px; background: rgba(243, 240, 248, 0.7); transform: translateX(-50%); }
+
+    /* 토스트 / 시트 / 대화상자 */
+    .toast {
+      position: absolute; left: 16px; right: 16px; bottom: 100px; padding: 12px 14px; border-radius: 12px;
+      background: #ece7f7; color: #1e1233; font-size: 13px; font-weight: 600; line-height: 1.5;
+      opacity: 0; transform: translateY(8px); transition: 0.2s; pointer-events: none; z-index: 30;
+    }
+    .toast.show { opacity: 1; transform: none; }
+    .scrim { position: absolute; inset: 0; background: rgba(8, 5, 14, 0.6); z-index: 20; display: none; align-items: flex-end; }
+    .scrim.show { display: flex; }
+    .scrim.center { align-items: center; justify-content: center; padding: 28px; }
+    .sheet { width: 100%; background: var(--dark-plum); border-radius: 22px 22px 0 0; padding: 20px 20px 34px; border-top: 1px solid var(--line); max-height: 85%; overflow-y: auto; }
+    .sheet .grab { width: 40px; height: 4px; border-radius: 4px; background: var(--fog-faint); margin: -6px auto 14px; }
+    .sheet h3 { font-size: 17px; font-weight: 800; }
+    .dialog { width: 100%; background: var(--dark-plum); border-radius: 20px; padding: 22px; border: 1px solid var(--line); }
+    .dialog h3 { font-size: 17px; font-weight: 800; margin-bottom: 8px; }
+    .dialog p { font-size: 13.5px; color: var(--fog); line-height: 1.6; }
+    .dialog .actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 18px; }
+    .dialog .actions button { height: 40px; padding: 0 16px; border-radius: 10px; font-weight: 700; font-size: 14px; color: var(--lavender); }
+    .dialog .actions .strong { background: var(--cherry); color: #fff; }
+
+    /* 좁은 화면(휴대폰)에서는 프레임 없이 꽉 차게 */
+    @media (max-width: 860px) {
+      .stage { grid-template-columns: 1fr; gap: 24px; padding: 0; }
+      .intro { padding: 24px 20px 0; max-width: none; }
+      .intro ul, .intro .notice-desktop { display: none; }
+      .phone-wrap { display: flex; justify-content: center; padding: 0 0 24px; }
+    }
+    @media (max-width: 480px) {
+      .intro { display: none; }
+      .stage { display: block; }
+      .phone-wrap { padding: 0; }
+      .phone { width: 100vw; height: 100vh; height: 100dvh; max-height: none; border-radius: 0; padding: 0; box-shadow: none; background: var(--ink); }
+      .screen { border-radius: 0; }
+      .statusbar { display: none; }
+      .home-indicator { display: none; }
+      .tabbar { padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+      .back-mobile { display: inline-flex !important; }
+    }
+    .back-mobile { display: none; margin-left: auto; font-size: 12px; color: var(--fog); text-decoration: none; border: 1px solid var(--line); padding: 4px 9px; border-radius: 999px; }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <section class="intro">
+      <a class="back" href="/#projects">← 프로필로 돌아가기</a>
+      <p class="intro-eyebrow">RADAR SAFE · 가상 화면 체험</p>
+      <h1>밤길 귀가를 돕는<br />레이더세이프</h1>
+      <p>캡스톤디자인 Android 앱의 실제 화면 구성·문구·색상을 그대로 옮긴 웹 데모예요. 휴대폰 화면 안을 직접 눌러 보세요.</p>
+      <ul>
+        <li><b>레이더</b><span>반경 100·300·500m 안의 위험 제보를 레이더로 확인</span></li>
+        <li><b>제보</b><span>사진 한 장 + 태그 6종, AI가 사진을 보고 태그 추천</span></li>
+        <li><b>동행</b><span>도착 확인이 없으면 친구에게 알리는 귀가동행</span></li>
+        <li><b>가이드</b><span>상황 12가지를 알아듣는 채팅형 대처가이드</span></li>
+        <li><b>MY</b><span>제보 신뢰지수와 친구 초대 코드</span></li>
+      </ul>
+      <p class="notice">모든 제보·위치·사람 이름은 <b>예시 데이터</b>예요. 서버나 API를 호출하지 않고, 실제 문자·전화도 보내지 않아요. 실제 앱의 경로(안심경로) 탭과 네이버 지도는 이 데모에서 뺐어요.</p>
+    </section>
+
+    <div class="phone-wrap">
+      <div class="phone" role="application" aria-label="레이더세이프 앱 가상 화면">
+        <div class="screen" id="screen">
+          <div class="statusbar" aria-hidden="true">
+            <span id="sb-time">23:03</span>
+            <span class="camera"></span>
+            <span class="icons">
+              <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 11.5 0 3.2a11.4 11.4 0 0 1 16 0z"/></svg>
+              <svg width="14" height="12" viewBox="0 0 14 12" fill="currentColor"><path d="M14 0v12H0z"/></svg>
+              <svg width="9" height="14" viewBox="0 0 9 14" fill="currentColor"><rect x="2.5" y="0" width="4" height="2" rx=".5"/><rect x="0" y="1.5" width="9" height="12.5" rx="1.5"/></svg>
+            </span>
+          </div>
+
+          <header class="appbar">
+            <img src="/radarsafe/app-icon.png" alt="" width="26" height="26" />
+            <strong>레이더세이프</strong>
+            <span class="demo-pill">예시 데이터</span>
+            <a class="back-mobile" href="/#projects">프로필로</a>
+          </header>
+
+          <main class="content" id="content">
+            <!-- 1. 레이더 -->
+            <section class="view active" id="view-radar" aria-label="위험 레이더">
+              <p class="eyebrow">위험 레이더</p>
+              <h2 class="title">지금, 내 주변</h2>
+              <p class="subtitle">필운동 일대 · 시연 위치(배화여대 정문) 기준</p>
+
+              <div class="card demo-loc">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--lavender)" stroke-width="2"><path d="M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                시연 위치: 배화여대 정문
+                <span class="switch" role="img" aria-label="켜짐"></span>
+              </div>
+
+              <div class="seg" role="group" aria-label="보기 방식">
+                <button type="button" aria-pressed="true" data-mode="radar">◎ 레이더</button>
+                <button type="button" aria-pressed="false" data-mode="map">▦ 지도</button>
+              </div>
+
+              <div class="radar-wrap" id="radar-wrap">
+                <canvas id="radar" aria-label="반경 안 제보를 보여 주는 레이더"></canvas>
+                <span class="radar-count" id="radar-count"></span>
+              </div>
+              <div class="map-mock" id="map-mock" aria-label="지도 보기(예시)">
+                <span class="me"></span>
+                <span class="map-note">지도는 예시 그림 · 실제 앱은 네이버 지도</span>
+              </div>
+
+              <p class="legend">빨간 부채꼴: 반경 안 제보가 있는 방향 · 초록 원: 안심지킴이집·비상벨 주변 50m · 노란 원: 그 주변에 제보도 있음</p>
+
+              <div class="radius-row" role="group" aria-label="반경 선택">
+                <button class="chip lav" type="button" data-radius="100" aria-pressed="false">100m</button>
+                <button class="chip lav" type="button" data-radius="300" aria-pressed="true">300m</button>
+                <button class="chip lav" type="button" data-radius="500" aria-pressed="false">500m</button>
+              </div>
+
+              <h3 class="section-h">반경 내 제보 · 거리순</h3>
+              <ul class="hazard-list" id="hazard-list"></ul>
+            </section>
+
+            <!-- 2. 제보 -->
+            <section class="view" id="view-report" aria-label="현장제보">
+              <p class="eyebrow">현장제보</p>
+              <h2 class="title">본 곳을 알려 주세요</h2>
+              <p class="subtitle">사진을 찍으면 그 자리 위치가 함께 저장돼요</p>
+
+              <button class="photo-box" id="photo-box" type="button">
+                <svg class="photo-scene" viewBox="0 0 350 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d0a18"/><stop offset="1" stop-color="#2a2238"/></linearGradient>
+                    <radialGradient id="glow" cx="0.78" cy="0.25" r="0.35"><stop offset="0" stop-color="#ffd98a" stop-opacity=".35"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient>
+                  </defs>
+                  <rect width="350" height="200" fill="url(#sky)"/>
+                  <rect width="350" height="200" fill="url(#glow)"/>
+                  <path d="M0 40 L110 70 L110 200 L0 200z" fill="#1b1626"/>
+                  <path d="M350 30 L240 66 L240 200 L350 200z" fill="#1f1a2b"/>
+                  <path d="M110 200 L150 95 L200 95 L240 200z" fill="#2e283b"/>
+                  <rect x="60" y="60" width="4" height="110" fill="#3a3346"/><circle cx="62" cy="58" r="7" fill="#3a3346"/>
+                  <rect x="270" y="55" width="4" height="110" fill="#4a4256"/><circle cx="272" cy="52" r="6" fill="#ffe3a3"/>
+                  <rect x="18" y="100" width="16" height="12" fill="#2b2436"/><rect x="300" y="110" width="14" height="12" fill="#3b3346"/>
+                </svg>
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="var(--lavender)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                <span class="photo-hint" id="photo-hint">탭하여 사진 촬영</span>
+              </button>
+              <p class="gps" id="gps"><span class="dot"></span><span id="gps-text">GPS 자동 태깅 대기 중…</span></p>
+
+              <div class="card ai-card" id="ai-card" aria-live="polite"></div>
+
+              <p class="field-label">해시태그 선택 (복수 선택 가능)</p>
+              <div class="chips" id="tag-chips"></div>
+
+              <p class="field-label">상황 메모</p>
+              <textarea class="note-input" id="note" maxlength="100" placeholder="상황을 간단히 남겨주세요 (선택)"></textarea>
+              <div class="card voice">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--lavender)" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg>
+                음성으로 상황 남기기 (선택, 최대 30초)
+                <span class="faint" style="margin-left:auto;font-size:11px">데모에선 꺼짐</span>
+              </div>
+
+              <div style="margin-top:18px"><button class="btn-primary" id="submit-report" type="button" disabled>제보 등록</button></div>
+              <p class="small faint" style="margin-top:8px;text-align:center" id="submit-hint">사진을 찍고 태그를 하나 이상 골라 주세요</p>
+            </section>
+
+            <!-- 3. 동행 -->
+            <section class="view" id="view-companion" aria-label="귀가동행">
+              <div id="companion-setup">
+                <p class="eyebrow">귀가동행</p>
+                <h2 class="title">친구에게 귀가 알리기</h2>
+                <p class="small muted">도착 예정 시간이 지나도 확인이 없으면 친구에게 문자로 알려요. 112 신고를 대신하지는 않아요.</p>
+
+                <p class="field-label">목적지</p>
+                <div class="chips" id="dest-chips">
+                  <button class="chip lav" type="button" aria-pressed="true" data-dest="집" data-m="1200">집</button>
+                  <button class="chip lav" type="button" aria-pressed="false" data-dest="학교 도서관" data-m="450">학교 도서관</button>
+                  <button class="chip lav" type="button" aria-pressed="false" data-dest="경복궁역" data-m="800">경복궁역</button>
+                </div>
+
+                <p class="field-label">어떻게 가요?</p>
+                <div class="mode-grid" id="mode-grid"></div>
+
+                <div class="card eta-box">
+                  <span class="small muted">도착 예정</span>
+                  <span class="clock" id="eta-clock">--:--</span>
+                  <span class="small muted" id="eta-note"></span>
+                </div>
+
+                <p class="field-label">동행인 선택</p>
+                <div class="card companion-row">
+                  <span class="avatar">엄</span>
+                  <div><b style="font-size:14px">엄마</b><p class="small muted">시작하면 엄마님에게 보낼 문자가 문자 앱에 채워져요</p></div>
+                </div>
+
+                <p class="field-label" id="timer-label">무응답 알림 타이머 (도착 확인 없을 시) · 10분</p>
+                <input type="range" id="timer" min="5" max="30" step="5" value="10" aria-labelledby="timer-label" />
+
+                <label class="card consent"><input type="checkbox" id="consent" /> <span>이동 경로 임시 보관 동의<br /><span class="small muted">24~48시간 후 자동 폐기 · 미동의 시 즉시 폐기 원칙 유지</span></span></label>
+
+                <div style="margin-top:18px"><button class="btn-primary" id="start-companion" type="button">귀가동행 시작</button></div>
+              </div>
+
+              <div id="companion-active" hidden>
+                <p class="eyebrow">귀가동행 중</p>
+                <h2 class="title" id="active-title">집으로 가는 중</h2>
+                <p class="small muted">동행인 <b style="color:var(--dawn)">엄마</b>님이 귀가 상황을 알고 있어요</p>
+                <div class="card active-card">
+                  <p class="small muted" id="countdown-label">도착까지 남은 시간</p>
+                  <p class="countdown" id="countdown">00:00</p>
+                  <p class="small muted" id="active-eta"></p>
+                </div>
+                <div class="card sms-preview" id="sms-preview"></div>
+                <div class="btn-col">
+                  <button class="btn-primary" id="arrive" type="button">도착 확인</button>
+                  <button class="btn-outline" id="extend" type="button">시간 늘리기 (늦어질 때)</button>
+                  <button class="btn-outline btn-danger" id="call-112" type="button">112 신고</button>
+                  <button class="btn-outline" id="end-companion" type="button">동행 종료</button>
+                </div>
+              </div>
+            </section>
+
+            <!-- 4. 가이드 -->
+            <section class="view" id="view-guide" aria-label="대처 가이드">
+              <p class="eyebrow">대처 가이드</p>
+              <h2 class="title">이럴 땐 이렇게</h2>
+              <p class="guide-intro">상황을 적거나 골라 주세요. 근처에서 확인된 사실과 지금 할 일을 알려 드려요.</p>
+              <div class="chat" id="chat" aria-live="polite"></div>
+              <div class="guide-chips" id="guide-chips"></div>
+              <form class="guide-form" id="guide-form">
+                <input id="guide-input" maxlength="80" placeholder="지금 상황을 적어 주세요" aria-label="지금 상황을 적어 주세요" />
+                <button type="submit">보내기</button>
+              </form>
+              <p class="guide-foot">근처 제보와 공공데이터만 사실로 보여 줘요. 위험도를 점수로 매기지 않아요. 위급하면 바로 112에 신고하세요.</p>
+            </section>
+
+            <!-- 5. MY -->
+            <section class="view" id="view-my" aria-label="마이페이지">
+              <p class="eyebrow">마이페이지 · 신뢰지수</p>
+              <h2 class="title">MY</h2>
+              <div class="card profile">
+                <span class="avatar">시</span>
+                <div><b style="font-size:16px">시연 사용자</b><p class="small muted">배화여대 · 예시 계정</p></div>
+              </div>
+              <div class="card trust">
+                <p class="small muted">제보 신뢰지수</p>
+                <p class="trust-score"><b>82</b><span class="muted">/ 100</span></p>
+                <div class="bar"><i></i></div>
+                <p class="small faint" style="margin-top:8px">등록·채택·정정 기록으로 계산돼요 (예시 값)</p>
+              </div>
+              <div class="stats">
+                <div class="card"><b id="stat-reports">7</b><span>등록 제보</span></div>
+                <div class="card"><b>5</b><span>채택</span></div>
+                <div class="card"><b>1</b><span>정정</span></div>
+              </div>
+              <div class="card menu">
+                <button type="button" data-toast="초대 코드를 친구에게 보내면 서로 동행인으로 고를 수 있어요 (예시)">친구 · 초대 코드 <span class="code">RS4K9Q</span></button>
+                <button type="button" data-toast="실제 앱에서는 긴급 연락처를 등록해 두고 바로 전화할 수 있어요">긴급 연락처 <span class="muted">엄마 외 1명</span></button>
+                <button type="button" data-toast="시연 화면이라 로그아웃은 하지 않아요">로그아웃 <span class="muted">›</span></button>
+              </div>
+            </section>
+          </main>
+
+          <nav class="tabbar" role="tablist" aria-label="하단 탭">
+            <button type="button" role="tab" aria-selected="true" data-tab="radar">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>레이더</button>
+            <button type="button" role="tab" aria-selected="false" data-tab="report">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>제보</button>
+            <button type="button" role="tab" aria-selected="false" data-tab="companion">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5a5 5 0 0 1 4.5 5"/></svg>동행</button>
+            <button type="button" role="tab" aria-selected="false" data-tab="guide">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg>가이드</button>
+            <button type="button" role="tab" aria-selected="false" data-tab="my">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>MY</button>
+          </nav>
+          <span class="home-indicator" aria-hidden="true"></span>
+
+          <div class="toast" id="toast" role="status"></div>
+
+          <!-- 제보 상세 시트 -->
+          <div class="scrim" id="detail-scrim">
+            <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+              <div class="grab"></div>
+              <h3 id="detail-title"></h3>
+              <p class="small muted" id="detail-meta" style="margin-top:4px"></p>
+              <p style="margin-top:12px;font-size:14px;line-height:1.6" id="detail-note"></p>
+              <p class="small faint" style="margin-top:12px">제보 수정·삭제는 막혀 있고, 바뀐 내용은 이력으로 남아요.</p>
+              <div class="btn-col"><button class="btn-outline" type="button" data-close>닫기</button></div>
+            </div>
+          </div>
+
+          <!-- 시간 늘리기 시트 -->
+          <div class="scrim" id="extend-scrim">
+            <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="extend-title">
+              <div class="grab"></div>
+              <h3 id="extend-title">도착 예정 시간 늘리기</h3>
+              <p class="small muted" style="margin-top:4px">늦어지면 알림이 잘못 가지 않게 미리 늘려 두세요.</p>
+              <p class="field-label">얼마나 늘릴까요?</p>
+              <div class="chips" id="extend-min"></div>
+              <p class="field-label">왜 늦어지나요?</p>
+              <div class="chips" id="extend-reason"></div>
+              <label class="consent card"><input type="checkbox" id="extend-sms" checked /> <span>엄마님에게 문자로 알리기</span></label>
+              <div class="btn-col"><button class="btn-primary" id="extend-ok" type="button">10분 늘리기</button><button class="btn-outline" type="button" data-close>취소</button></div>
+            </div>
+          </div>
+
+          <!-- 112 대화상자 -->
+          <div class="scrim center" id="sos-scrim">
+            <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="sos-title">
+              <h3 id="sos-title">112에 연결할까요?</h3>
+              <p>전화 앱이 열리고 112가 입력돼요. 통화 버튼을 눌러야 연결돼요.<br /><b style="color:var(--dawn)">이 데모에서는 전화 앱을 열지 않아요.</b></p>
+              <div class="actions"><button type="button" data-close>취소</button><button type="button" class="strong" id="sos-ok">연결</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===================================================================
+    // 레이더세이프 가상 화면 — 모든 데이터는 예시이며 서버·API 호출이 없습니다.
+    // 화면 구성·문구·색상은 radarsafe_app(Flutter) 소스에서 가져왔습니다.
+    // ===================================================================
+    const $ = (s, el = document) => el.querySelector(s);
+    const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+
+    const TAGS = ['가로등없음', 'CCTV사각', '인적드묾', '배수구위험', '보도단절', '공사장방치'];
+
+    // 예시 제보 (거리 m, 방위각 deg: 0 = 북쪽, 시계 방향)
+    const hazards = [
+      { tag: '가로등없음', dist: 76, bearing: 40, note: '골목 안쪽 가로등 2개가 꺼져 있어요', trust: 86, ago: '12분 전' },
+      { tag: '공사장방치', dist: 140, bearing: 265, note: '가림막이 넘어져 보도를 막고 있어요', trust: 78, ago: '1시간 전' },
+      { tag: '인적드묾', dist: 210, bearing: 170, note: '밤 10시 이후 사람이 거의 없어요', trust: 72, ago: '어제' },
+      { tag: '보도단절', dist: 260, bearing: 95, note: '보도가 끊겨 차도로 걸어야 해요', trust: 81, ago: '2일 전' },
+      { tag: '배수구위험', dist: 340, bearing: 320, note: '배수구 덮개가 들려 있어요', trust: 69, ago: '3일 전' },
+      { tag: 'CCTV사각', dist: 450, bearing: 130, note: '주차장 뒤편에 CCTV가 없어요', trust: 74, ago: '5일 전' },
+    ];
+    // 예시 안전시설 (초록 원)
+    const facilities = [
+      { label: '안심지킴이집(편의점)', dist: 180, bearing: 210 },
+      { label: '안전비상벨', dist: 120, bearing: 20 },
+    ];
+    let radius = 300;
+
+    // ---------------- 탭 ----------------
+    const content = $('#content');
+    function openTab(name) {
+      $$('.tabbar button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
+      $$('.view').forEach((v) => v.classList.toggle('active', v.id === `view-${name}`));
+      content.scrollTop = 0;
+    }
+    $$('.tabbar button').forEach((b) => b.addEventListener('click', () => openTab(b.dataset.tab)));
+
+    // ---------------- 토스트 / 시트 ----------------
+    let toastTimer;
+    function toast(msg) {
+      const t = $('#toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+    }
+    function openScrim(id) { $(id).classList.add('show'); }
+    $$('.scrim').forEach((s) => {
+      s.addEventListener('click', (e) => { if (e.target === s || e.target.closest('[data-close]')) s.classList.remove('show'); });
+    });
+    $$('[data-toast]').forEach((b) => b.addEventListener('click', () => toast(b.dataset.toast)));
+
+    // 상태바 시계
+    const pad = (n) => String(n).padStart(2, '0');
+    const clock = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    const tick = () => { $('#sb-time').textContent = clock(new Date()); };
+    tick(); setInterval(tick, 15_000);
+
+    // ---------------- 1. 레이더 ----------------
+    const canvas = $('#radar');
+    const ctx = canvas.getContext('2d');
+    let sweep = 0;
+
+    function sizeCanvas() {
+      const r = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = r.width * dpr;
+      canvas.height = r.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    const toXY = (dist, bearing, R) => {
+      const a = (bearing - 90) * Math.PI / 180;
+      const k = (dist / radius) * R;
+      return [Math.cos(a) * k, Math.sin(a) * k];
+    };
+
+    function drawRadar() {
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      if (!w) return;
+      const cx = w / 2, cy = h / 2, R = Math.min(w, h) / 2 - 6;
+      ctx.clearRect(0, 0, w, h);
+      ctx.save();
+      ctx.translate(cx, cy);
+
+      // 배경 원판
+      const bg = ctx.createRadialGradient(0, 0, 0, 0, 0, R);
+      bg.addColorStop(0, '#2f2446'); bg.addColorStop(1, '#1f1730');
+      ctx.fillStyle = bg;
+      ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.fill();
+
+      // 동심원·십자선
+      ctx.strokeStyle = 'rgba(182,156,255,0.18)'; ctx.lineWidth = 1;
+      [1, 2, 3].forEach((i) => { ctx.beginPath(); ctx.arc(0, 0, (R * i) / 3, 0, Math.PI * 2); ctx.stroke(); });
+      ctx.beginPath(); ctx.moveTo(-R, 0); ctx.lineTo(R, 0); ctx.moveTo(0, -R); ctx.lineTo(0, R); ctx.stroke();
+      ctx.fillStyle = 'rgba(169,155,191,0.7)'; ctx.font = '10px ui-monospace, Menlo, monospace'; ctx.textAlign = 'left';
+      [1, 2, 3].forEach((i) => ctx.fillText(`${Math.round((radius * i) / 3)}m`, 4, -(R * i) / 3 + 12));
+      ctx.fillText('N', -3, -R + 12);
+
+      const inRange = hazards.filter((hz) => hz.dist <= radius);
+
+      // 빨간 부채꼴: 제보가 있는 방향
+      inRange.forEach((hz) => {
+        const a = (hz.bearing - 90) * Math.PI / 180;
+        ctx.fillStyle = 'rgba(229,72,77,0.10)';
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, R, a - 0.18, a + 0.18); ctx.closePath(); ctx.fill();
+      });
+
+      // 초록 원: 안심지킴이집·비상벨 주변 50m (주변에 제보가 있으면 노란 원)
+      facilities.filter((f) => f.dist <= radius).forEach((f) => {
+        const [x, y] = toXY(f.dist, f.bearing, R);
+        const near = inRange.some((hz) => {
+          const [hx, hy] = toXY(hz.dist, hz.bearing, R);
+          return Math.hypot(hx - x, hy - y) < (100 / radius) * R;
+        });
+        const col = near ? '242,193,78' : '63,178,127';
+        ctx.fillStyle = `rgba(${col},0.16)`; ctx.strokeStyle = `rgba(${col},0.7)`;
+        ctx.beginPath(); ctx.arc(x, y, Math.max(8, (50 / radius) * R), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      });
+
+      // 스캔 빔 (라벤더)
+      const beam = ctx.createConicGradient ? ctx.createConicGradient(sweep - Math.PI / 2.2, 0, 0) : null;
+      if (beam) {
+        beam.addColorStop(0, 'rgba(182,156,255,0)');
+        beam.addColorStop(0.08, 'rgba(182,156,255,0.32)');
+        beam.addColorStop(0.0801, 'rgba(182,156,255,0)');
+        ctx.fillStyle = beam;
+        ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.strokeStyle = 'rgba(182,156,255,0.9)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(sweep) * R, Math.sin(sweep) * R); ctx.stroke();
+
+      // 제보 점
+      inRange.forEach((hz) => {
+        const [x, y] = toXY(hz.dist, hz.bearing, R);
+        const a = (hz.bearing - 90) * Math.PI / 180;
+        let diff = ((sweep - a) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+        const glow = Math.max(0, 1 - diff / 2.2);
+        ctx.fillStyle = `rgba(229,72,77,${0.25 + glow * 0.35})`;
+        ctx.beginPath(); ctx.arc(x, y, 9 + glow * 5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#E5484D';
+        ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI * 2); ctx.fill();
+      });
+
+      // 내 위치
+      ctx.fillStyle = '#B69CFF';
+      ctx.beginPath(); ctx.arc(0, 0, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#1A1326'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.restore();
+    }
+
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function loop() {
+      if (!reduceMotion) sweep = (sweep + 0.025) % (Math.PI * 2);
+      if ($('#view-radar').classList.contains('active') && !$('#radar-wrap').hidden) drawRadar();
+      requestAnimationFrame(loop);
+    }
+
+    function renderList() {
+      const list = $('#hazard-list');
+      const items = hazards.filter((hz) => hz.dist <= radius).sort((a, b) => a.dist - b.dist);
+      $('#radar-count').innerHTML = `반경 ${radius}m 안 제보 <b>${items.length}건</b>`;
+      if (!items.length) {
+        list.innerHTML = '<li class="card empty">선택한 반경 내 제보가 없습니다</li>';
+        return;
+      }
+      list.innerHTML = '';
+      items.forEach((hz) => {
+        const li = document.createElement('li');
+        li.innerHTML = `<button class="card hazard-item" type="button">
+            <span class="hazard-ico">!</span>
+            <span><span class="tag">#${hz.tag}</span><span class="note" style="display:block"></span></span>
+            <span class="dist">${hz.dist}m</span></button>`;
+        li.querySelector('.note').textContent = `${hz.note} · 신뢰 ${hz.trust}`;
+        li.querySelector('button').addEventListener('click', () => {
+          $('#detail-title').textContent = `#${hz.tag}`;
+          $('#detail-meta').textContent = `${hz.dist}m · ${hz.ago} · 제보 신뢰 ${hz.trust} (예시)`;
+          $('#detail-note').textContent = hz.note;
+          openScrim('#detail-scrim');
+        });
+        list.appendChild(li);
+      });
+    }
+
+    function renderMap() {
+      const box = $('#map-mock');
+      $$('.pin', box).forEach((p) => p.remove());
+      hazards.filter((hz) => hz.dist <= radius).forEach((hz) => {
+        const a = (hz.bearing - 90) * Math.PI / 180;
+        const k = (hz.dist / radius) * 44;
+        const pin = document.createElement('span');
+        pin.className = 'pin';
+        pin.style.left = `${50 + Math.cos(a) * k}%`;
+        pin.style.top = `${50 + Math.sin(a) * k}%`;
+        pin.title = `#${hz.tag} ${hz.dist}m`;
+        box.appendChild(pin);
+      });
+    }
+
+    $$('[data-radius]').forEach((b) => b.addEventListener('click', () => {
+      radius = Number(b.dataset.radius);
+      $$('[data-radius]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      renderList(); renderMap(); drawRadar();
+    }));
+    $$('.seg button').forEach((b) => b.addEventListener('click', () => {
+      $$('.seg button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      const map = b.dataset.mode === 'map';
+      $('#radar-wrap').hidden = map;
+      $('#map-mock').style.display = map ? 'block' : 'none';
+      if (map) renderMap();
+    }));
+
+    // ---------------- 2. 제보 ----------------
+    const selectedTags = new Set();
+    let photoTaken = false;
+    let aiSuggestion = null;
+
+    function renderTagChips() {
+      $('#tag-chips').innerHTML = '';
+      TAGS.forEach((tag) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'chip'; b.textContent = `#${tag}`;
+        b.setAttribute('aria-pressed', String(selectedTags.has(tag)));
+        b.addEventListener('click', () => {
+          selectedTags.has(tag) ? selectedTags.delete(tag) : selectedTags.add(tag);
+          renderTagChips(); renderAiCard(); updateSubmit();
+        });
+        $('#tag-chips').appendChild(b);
+      });
+    }
+    function renderAiCard() {
+      const card = $('#ai-card');
+      if (!aiSuggestion) return;
+      card.classList.add('show');
+      if (aiSuggestion === 'loading') {
+        card.innerHTML = '<p class="small"><span class="spinner"></span>AI가 사진을 확인하고 있어요…</p>';
+        return;
+      }
+      const chosen = selectedTags.has(aiSuggestion.tag);
+      card.innerHTML = `<p class="ai-head">AI 사진 확인 · 휴대폰 안에서 실행</p>
+        <div class="ai-row"><strong>#${aiSuggestion.tag} 같아요 (${aiSuggestion.conf}%)</strong>
+        <button type="button" ${chosen ? 'disabled' : ''}>${chosen ? '선택됨' : '선택'}</button></div>
+        <p class="small muted" style="margin-top:6px">맞으면 눌러서 선택하세요. CCTV사각·인적드묾은 사진으로 알 수 없어 직접 골라 주세요.</p>`;
+      card.querySelector('button').addEventListener('click', () => {
+        selectedTags.add(aiSuggestion.tag); renderTagChips(); renderAiCard(); updateSubmit();
+      });
+    }
+    function updateSubmit() {
+      const ok = photoTaken && selectedTags.size > 0;
+      $('#submit-report').disabled = !ok;
+      $('#submit-hint').textContent = ok ? '등록하면 위험 레이더에 바로 보여요' : '사진을 찍고 태그를 하나 이상 골라 주세요';
+    }
+
+    $('#photo-box').addEventListener('click', () => {
+      photoTaken = true;
+      $('#photo-box').classList.add('taken');
+      $('#photo-hint').textContent = '탭하여 다시 촬영';
+      $('#gps').classList.remove('ok');
+      $('#gps-text').textContent = 'GPS 자동 태깅 중…';
+      aiSuggestion = 'loading'; renderAiCard();
+      setTimeout(() => {
+        $('#gps').classList.add('ok');
+        $('#gps-text').textContent = 'GPS 태깅 완료 · 37.5781, 126.9693 · 오차 8m (예시)';
+      }, 600);
+      setTimeout(() => {
+        aiSuggestion = { tag: '가로등없음', conf: 93 };
+        renderAiCard(); updateSubmit();
+      }, 900);
+      updateSubmit();
+    });
+
+    $('#submit-report').addEventListener('click', () => {
+      const tags = [...selectedTags];
+      hazards.push({ tag: tags[0], dist: 18, bearing: 300, note: $('#note').value.trim() || '방금 올린 제보예요', trust: 82, ago: '방금' });
+      $('#stat-reports').textContent = String(Number($('#stat-reports').textContent) + 1);
+      // 입력 초기화
+      selectedTags.clear(); photoTaken = false; aiSuggestion = null;
+      $('#ai-card').classList.remove('show'); $('#photo-box').classList.remove('taken');
+      $('#photo-hint').textContent = '탭하여 사진 촬영'; $('#gps').classList.remove('ok');
+      $('#gps-text').textContent = 'GPS 자동 태깅 대기 중…'; $('#note').value = '';
+      renderTagChips(); updateSubmit(); renderList(); renderMap();
+      openTab('radar');
+      toast('제보가 등록되었습니다 · 위험 레이더에 즉시 반영');
+    });
+
+    // ---------------- 3. 동행 ----------------
+    const MODES = [
+      { key: 'walk', label: '걷기', mpm: 67, extra: 0 },
+      { key: 'bike', label: '자전거', mpm: 200, extra: 3 },
+      { key: 'transit', label: '대중교통', mpm: 330, extra: 12 },
+      { key: 'taxi', label: '택시', mpm: 330, extra: 5 },
+    ];
+    let mode = MODES[0];
+    let destBtn = $('#dest-chips [aria-pressed="true"]');
+    let etaAt = null, countdownTimer = null, alerted = false;
+
+    const travelMinutes = (m) => Math.max(1, Math.round(Number(destBtn.dataset.m) / m.mpm) + m.extra);
+    function renderModes() {
+      $('#mode-grid').innerHTML = '';
+      MODES.forEach((m) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.setAttribute('aria-pressed', String(m === mode));
+        b.innerHTML = `${m.label}<b>${travelMinutes(m)}분</b>`;
+        b.addEventListener('click', () => { mode = m; renderModes(); });
+        $('#mode-grid').appendChild(b);
+      });
+      const mins = travelMinutes(mode);
+      $('#eta-clock').textContent = clock(new Date(Date.now() + mins * 60_000));
+      $('#eta-note').textContent = `${mode.label} 약 ${mins}분 · 거리로 어림잡은 시간`;
+    }
+    $$('#dest-chips button').forEach((b) => b.addEventListener('click', () => {
+      destBtn = b;
+      $$('#dest-chips button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      renderModes();
+    }));
+    const timer = $('#timer');
+    timer.addEventListener('input', () => { $('#timer-label').textContent = `무응답 알림 타이머 (도착 확인 없을 시) · ${timer.value}분`; });
+
+    function renderCountdown() {
+      const left = Math.round((etaAt - Date.now()) / 1000);
+      const late = left < 0;
+      const s = Math.abs(left);
+      $('#countdown').textContent = `${late ? '+' : ''}${pad(Math.floor(s / 60))}:${pad(s % 60)}`;
+      $('#countdown').classList.toggle('late', late);
+      $('#countdown-label').textContent = late
+        ? '도착 예정 시간이 지났어요 · 도착했으면 아래 버튼을 눌러 주세요'
+        : `도착까지 남은 시간 · 지나면 ${timer.value}분 더 기다린 뒤 알려요`;
+      $('#active-eta').textContent = `${clock(new Date(etaAt))} 도착 예정 · ${mode.label}`;
+      if (late && s >= Number(timer.value) * 60 && !alerted) {
+        alerted = true;
+        toast('엄마님에게 무응답 알림을 보냈어요 (예시 · 실제로 보내지 않음)');
+      }
+    }
+    $('#start-companion').addEventListener('click', () => {
+      const mins = travelMinutes(mode);
+      etaAt = Date.now() + mins * 60_000; alerted = false;
+      const dest = destBtn.dataset.dest;
+      const code = dest.charCodeAt(dest.length - 1) - 0xac00;
+      const jong = code >= 0 && code <= 11171 ? code % 28 : 0; // 받침 없음 또는 ㄹ 받침이면 '로'
+      $('#active-title').textContent = `${dest}${jong === 0 || jong === 8 ? '로' : '으로'} 가는 중`;
+      $('#sms-preview').textContent = `문자 미리보기 (실제로 보내지 않아요)\n[레이더세이프] 시연 사용자님이 귀가를 시작했어요.\n목적지: ${dest}\n도착 예정: ${clock(new Date(etaAt))}\n도착하면 다시 알려 드릴게요. 연락이 닿지 않으면 112에 신고해 주세요.`;
+      $('#companion-setup').hidden = true; $('#companion-active').hidden = false;
+      renderCountdown(); clearInterval(countdownTimer); countdownTimer = setInterval(renderCountdown, 1000);
+      content.scrollTop = 0;
+      toast(`귀가동행을 시작했어요 · ${clock(new Date(etaAt))} 도착 예정`);
+    });
+    function endCompanion(msg) {
+      clearInterval(countdownTimer);
+      $('#companion-setup').hidden = false; $('#companion-active').hidden = true;
+      renderModes(); content.scrollTop = 0; toast(msg);
+    }
+    $('#arrive').addEventListener('click', () => endCompanion('도착을 확인했어요 · 동행 종료'));
+    $('#end-companion').addEventListener('click', () => endCompanion('동행을 종료했어요'));
+
+    // 시간 늘리기
+    let extendMin = 10, extendReason = '버스·지하철 지연';
+    function renderExtend() {
+      $('#extend-min').innerHTML = '';
+      [10, 20, 30, 60].forEach((m) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'chip lav'; b.textContent = `+${m}분`;
+        b.setAttribute('aria-pressed', String(m === extendMin));
+        b.addEventListener('click', () => { extendMin = m; renderExtend(); });
+        $('#extend-min').appendChild(b);
+      });
+      $('#extend-reason').innerHTML = '';
+      ['버스·지하철 지연', '들를 곳이 생김', '길이 막혀 돌아가는 중', '기타'].forEach((r) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'chip lav'; b.textContent = r;
+        b.setAttribute('aria-pressed', String(r === extendReason));
+        b.addEventListener('click', () => { extendReason = r; renderExtend(); });
+        $('#extend-reason').appendChild(b);
+      });
+      $('#extend-ok').textContent = `${extendMin}분 늘리기`;
+    }
+    $('#extend').addEventListener('click', () => { renderExtend(); openScrim('#extend-scrim'); });
+    $('#extend-ok').addEventListener('click', () => {
+      etaAt = Math.max(etaAt, Date.now()) + extendMin * 60_000; alerted = false;
+      $('#extend-scrim').classList.remove('show'); renderCountdown();
+      toast(`도착 예정을 ${clock(new Date(etaAt))}로 바꿨어요 (+${extendMin}분)`);
+    });
+
+    // 112
+    $('#call-112').addEventListener('click', () => openScrim('#sos-scrim'));
+    $('#sos-ok').addEventListener('click', () => {
+      $('#sos-scrim').classList.remove('show');
+      toast('시연 화면이라 전화 앱은 열지 않았어요. 실제 앱은 112가 입력된 전화 앱을 열어요.');
+    });
+
+    // ---------------- 4. 가이드 ----------------
+    // 앱의 lib/services/ai_guide_service.dart 상황 12가지와 할 일 문구 (규칙 기반)
+    const SITUATIONS = [
+{
+"label": "가로등 없는 어두운 골목이에요",
+"kw": [
+"어두",
+"가로등",
+"깜깜",
+"컴컴",
+"불 꺼",
+"불꺼",
+"조명"
+],
+"actions": [
+"조금 돌아가더라도 큰길이나 불 켜진 상가 쪽으로 걸어 보세요.",
+"휴대폰 손전등을 켜고, 이어폰은 한쪽만 끼거나 빼 두세요.",
+"꺼진 가로등을 보셨다면 현장제보로 남겨 주세요. 모인 제보는 개선 자료가 돼요."
+],
+"link": "report"
+},
+{
+"label": "누가 계속 따라오는 것 같아요",
+"kw": [
+"따라",
+"뒤에",
+"미행",
+"쫓아",
+"쫒아",
+"따라와"
+],
+"actions": [
+"사람이 많은 편의점이나 가게 안으로 바로 들어가세요. 안심지킴이집이면 더 좋아요.",
+"길을 한 번 건너거나 방향을 바꿔서 정말 따라오는지 확인해 보세요.",
+"누군가와 통화하면서 걸으세요. 위협이 느껴지면 망설이지 말고 112에 신고하세요."
+],
+"link": "call112"
+},
+{
+"label": "동행인이 도착 확인을 안 해요",
+"kw": [
+"무응답",
+"연락이 안",
+"연락 안",
+"안 받",
+"답이 없",
+"답장",
+"도착 확인"
+],
+"actions": [
+"먼저 전화나 문자로 연락해 보세요.",
+"마지막으로 들은 목적지와 출발 시각을 확인해 두세요.",
+"연락이 닿지 않고 걱정되면 112(경찰)나 119에 신고하세요."
+],
+"link": "call112"
+},
+{
+"label": "사람 없는 곳에서 혼자 기다려요",
+"kw": [
+"기다",
+"대기",
+"혼자",
+"사람이 없",
+"사람 없",
+"정류장",
+"한적"
+],
+"actions": [
+"CCTV나 가로등이 있는 밝은 곳, 가능하면 가게 앞으로 옮겨서 기다리세요.",
+"귀가동행을 켜 두고, 동행인에게 지금 위치를 알려 두세요.",
+"오래 기다려야 하면 안심경로에서 초록색 안심귀갓길을 확인해 보세요."
+],
+"link": "companion"
+},
+{
+"label": "택시나 차 안에서 불안해요",
+"kw": [
+"택시",
+"기사",
+"차 안",
+"대리",
+"차에서",
+"카카오",
+"경로가 이상"
+],
+"actions": [
+"차량 번호와 차종을 친구에게 보내 두세요.",
+"경로가 이상하면 정중하게 \"큰길로 가 주세요\"라고 말하고, 지도 앱으로 경로를 확인하세요.",
+"위협을 느끼면 사람 많은 곳에서 내리고, 바로 112에 신고하세요. 말로 신고하기 어려우면 112 문자 신고도 돼요."
+],
+"link": "call112"
+},
+{
+"label": "술 취한 사람이 시비를 걸어요",
+"kw": [
+"술",
+"취한",
+"만취",
+"시비",
+"소리를 질",
+"욕"
+],
+"actions": [
+"대꾸하지 말고 거리를 두고, 사람이 많은 쪽으로 이동하세요.",
+"길을 막거나 따라오면 가게 안으로 들어가 도움을 요청하세요.",
+"몸을 건드리거나 위협하면 바로 112에 신고하세요."
+],
+"link": "call112"
+},
+{
+"label": "휴대폰 배터리가 거의 없어요",
+"kw": [
+"배터리",
+"충전",
+"꺼질",
+"방전",
+"전원"
+],
+"actions": [
+"절전 모드를 켜고 화면 밝기를 낮추세요.",
+"배터리가 꺼지기 전에 동행인에게 목적지와 도착 예정 시각을 보내 두세요.",
+"편의점에서 충전기를 빌리거나, 꺼지면 공중전화·가게 전화로 연락할 수 있어요."
+],
+"link": "companion"
+},
+{
+"label": "길을 잃었어요 / 처음 가는 길이에요",
+"kw": [
+"길을 잃",
+"길 잃",
+"모르는 길",
+"처음 가",
+"어디야",
+"어딘지",
+"헤매"
+],
+"actions": [
+"어두운 골목 대신 큰길을 따라가며 위치를 다시 확인하세요.",
+"안심경로에서 목적지를 고르면 이동 수단에 맞는 길안내를 열 수 있어요.",
+"주변 가게나 안심지킴이집에 길을 물어보는 것도 방법이에요."
+],
+"link": "route"
+},
+{
+"label": "낯선 사람이 말 걸거나 다가와요",
+"kw": [
+"말을 걸",
+"말 걸",
+"번호",
+"접근",
+"다가와",
+"치근",
+"만지",
+"추근",
+"집적"
+],
+"actions": [
+"대답하지 않아도 괜찮아요. 단호하게 \"싫어요\"라고 말하고 자리를 피하세요.",
+"계속 다가오면 주변 사람이나 가게에 큰 소리로 도움을 요청하세요.",
+"몸에 손을 대거나 위협하면 바로 112에 신고하세요."
+],
+"link": "call112"
+},
+{
+"label": "예정보다 귀가가 늦어질 것 같아요",
+"kw": [
+"늦어",
+"지연",
+"막차",
+"더 걸",
+"시간이 더",
+"연장",
+"늘려",
+"버스가 안"
+],
+"actions": [
+"귀가동행 중이라면 \"시간 늘리기\"로 도착 예정 시각을 바꿔 두세요. 동행인에게 문자로 알릴 수도 있어요.",
+"늦어진 이유와 바뀐 경로를 동행인에게 한 줄 보내 두세요.",
+"밤이 깊어질수록 큰길과 밝은 길을 고르세요."
+],
+"link": "companion"
+},
+{
+"label": "공사장·끊긴 보도·배수구가 위험해요",
+"kw": [
+"공사",
+"보도",
+"인도",
+"배수구",
+"맨홀",
+"웅덩이",
+"구멍",
+"파손",
+"끊겨"
+],
+"actions": [
+"조금 돌아가더라도 안전한 쪽으로 걸으세요. 차도로 걸어야 하면 차를 마주 보는 방향으로 걸으세요.",
+"사진 한 장으로 현장제보를 남겨 주세요. AI가 사진을 확인해 태그를 추천해 줘요.",
+"모인 제보는 지자체 개선 자료로 정리돼요."
+],
+"link": "report"
+},
+{
+"label": "공동현관·엘리베이터에 누가 따라 들어와요",
+"kw": [
+"현관",
+"엘리베이터",
+"계단",
+"문 앞",
+"공동",
+"오피스텔",
+"원룸"
+],
+"actions": [
+"같이 타지 말고 먼저 보내거나, 밖으로 다시 나와 밝은 곳에서 기다리세요.",
+"집 호수가 드러나지 않게, 바로 집으로 들어가지 말고 다른 층이나 관리실로 가세요.",
+"계속 따라오면 112에 신고하세요."
+],
+"link": "call112"
+}
+];
+    const EMERGENCY = ['살려', '도와줘', '도와주세요', '칼', '흉기', '때려', '맞았', '납치', '끌고', '성폭', '죽일', '죽겠', '위급', '신고해'];
+    const LINKS = {
+      report: { label: '현장제보 하기', go: () => openTab('report') },
+      companion: { label: '귀가동행 열기', go: () => openTab('companion') },
+      call112: { label: '112 전화', go: () => openScrim('#sos-scrim') },
+      route: { label: '안심경로 열기', go: () => toast('안심경로는 이 데모에 없어요 · 실제 앱은 네이버 지도 길안내로 연결해요') },
+    };
+
+    function facts() {
+      const near = hazards.filter((hz) => hz.dist <= 300).sort((a, b) => a.dist - b.dist);
+      return [
+        near.length
+          ? `반경 300m 안 제보 ${near.length}건 (${[...new Set(near.map((h) => h.tag))].join('·')}) · 가장 가까운 제보 ${near[0].dist}m`
+          : '반경 300m 안에 올라온 제보는 없어요.',
+        '가장 가까운 안전비상벨 120m (예시)',
+        '가장 가까운 안심지킴이집 180m (예시 편의점)',
+        '100m 안 CCTV 카메라 4대 · 50m 안 보안등 3개 (예시)',
+      ];
+    }
+    function addBubble(cls, html) {
+      const div = document.createElement('div');
+      div.className = `bubble ${cls}`;
+      div.innerHTML = html;
+      $('#chat').appendChild(div);
+      requestAnimationFrame(() => div.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
+      return div;
+    }
+    const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+    function answer(text, picked) {
+      addBubble('me', esc(text));
+      const sos = EMERGENCY.some((k) => text.includes(k));
+      if (sos) {
+        const b = addBubble('bot sos', '<h4>지금 위험하다면 112가 먼저예요</h4><p>위협을 느끼면 망설이지 말고 112에 신고하세요.</p><button type="button" class="link-btn">112 전화</button>');
+        b.querySelector('button').addEventListener('click', LINKS.call112.go);
+      }
+      const sit = picked || SITUATIONS.find((s) => s.kw.some((k) => text.includes(k)));
+      if (!sit) {
+        if (!sos) addBubble('bot', '상황을 잘 알아듣지 못했어요. 아래 추천 상황 중에서 골라 주세요.');
+        return;
+      }
+      const link = LINKS[sit.link];
+      const b = addBubble('bot', `<p>"${esc(sit.label)}" 상황으로 이해했어요</p>
+        <h4>근처에서 확인된 사실</h4><p class="fact">배화여대 정문 기준 (위치 확인 전) · 제보·공공데이터</p>
+        <ul>${facts().map((f) => `<li class="fact">${esc(f)}</li>`).join('')}</ul>
+        <h4>이렇게 해 보세요</h4><ol>${sit.actions.map((a) => `<li>${esc(a)}</li>`).join('')}</ol>
+        ${link ? `<button type="button" class="link-btn">${link.label}</button>` : ''}`);
+      b.querySelector('.link-btn')?.addEventListener('click', link.go);
+    }
+
+    SITUATIONS.forEach((s) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'chip'; b.textContent = s.label;
+      b.addEventListener('click', () => answer(s.label, s));
+      $('#guide-chips').appendChild(b);
+    });
+    addBubble('bot', '어떤 상황이에요? "누가 자꾸 따라와요"처럼 편하게 적어도 돼요.');
+    $('#guide-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const v = $('#guide-input').value.trim();
+      if (!v) return;
+      $('#guide-input').value = '';
+      answer(v);
+    });
+
+    // ---------------- 시작 ----------------
+    renderTagChips(); updateSubmit(); renderModes(); renderList();
+    sizeCanvas(); drawRadar(); requestAnimationFrame(loop);
+    new ResizeObserver(() => { sizeCanvas(); drawRadar(); }).observe(canvas);
+  </script>
+</body>
+</html>
