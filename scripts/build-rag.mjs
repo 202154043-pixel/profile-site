@@ -66,8 +66,29 @@ function splitIntoChunks(source) {
   }
   return chunks;
 }
-const chunks = splitIntoChunks(text);
-console.log(`3) Chunk 나누기 완료: ${chunks.length}개 (각 ${CHUNK_SIZE}자, ${CHUNK_OVERLAP}자 겹침)`);
+// 마크다운(profile.md)은 제목(##, ###)과 FAQ 질문(Q.) 단위로 먼저 나눠서,
+// 수상 목록·시연 방법처럼 함께 읽어야 할 내용이 중간에서 잘리지 않게 합니다.
+// 각 조각 앞에는 상위 제목(##)을 붙여 어떤 주제인지 검색에 드러나게 합니다.
+// 너무 긴 조각만 위의 글자 수 방식으로 한 번 더 자릅니다.
+function splitMarkdown(source) {
+  const blocks = [];
+  let section = '';
+  let current = [];
+  const flush = () => {
+    const body = current.join('\n').trim();
+    if (body) blocks.push(body.startsWith(section) || !section ? body : `${section}\n${body}`);
+    current = [];
+  };
+  for (const line of source.split('\n')) {
+    if (/^## /.test(line)) { flush(); section = line; current.push(line); continue; }
+    if (/^### /.test(line) || /^Q\. /.test(line)) flush();
+    current.push(line);
+  }
+  flush();
+  return blocks.flatMap((b) => (b.length > CHUNK_SIZE * 1.6 ? splitIntoChunks(b) : [b]));
+}
+const chunks = SOURCE_FILE === MD_FILE ? splitMarkdown(text) : splitIntoChunks(text);
+console.log(`3) Chunk 나누기 완료: ${chunks.length}개 (제목 단위, 긴 조각은 ${CHUNK_SIZE}자·${CHUNK_OVERLAP}자 겹침)`);
 
 // ---------------------------------------------------------------------
 // 4단계. OpenAI Embedding
