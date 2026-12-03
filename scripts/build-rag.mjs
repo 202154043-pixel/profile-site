@@ -1,9 +1,10 @@
 // =====================================================================
 // RAG 인덱싱 스크립트 (1~5단계)  —  실행: npm run build:rag
 //
-// PDF를 미리 "검색 가능한 벡터"로 바꿔 rag/vectors.json 에 저장합니다.
+// 프로필 문서(rag/profile.md)를 미리 "검색 가능한 벡터"로 바꿔 rag/vectors.json 에 저장합니다.
 // 챗봇(api/chat.js)은 질문이 올 때마다 이 파일만 읽어서 검색하므로,
-// PDF를 수정했다면 이 스크립트를 다시 실행하고 vectors.json 을 커밋하세요.
+// profile.md 를 수정했다면 이 스크립트를 다시 실행하고 vectors.json 을 커밋하세요.
+// (rag 폴더에 profile.md 가 없으면 예전처럼 profile.pdf 를 읽습니다.)
 // =====================================================================
 import { readFile, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
@@ -12,7 +13,9 @@ import { extractText, getDocumentProxy } from 'unpdf';
 import OpenAI from 'openai';
 
 // 경로는 모두 프로젝트 폴더 기준 상대경로 (npm run 은 프로젝트 루트에서 실행됨)
+const MD_FILE = path.join(process.cwd(), 'rag', 'profile.md');
 const PDF_FILE = path.join(process.cwd(), 'rag', 'profile.pdf');
+const SOURCE_FILE = existsSync(MD_FILE) ? MD_FILE : PDF_FILE;
 const VECTOR_FILE = path.join(process.cwd(), 'rag', 'vectors.json');
 
 const EMBEDDING_MODEL = 'text-embedding-3-small';
@@ -28,24 +31,26 @@ if (!process.env.OPENAI_API_KEY) {
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
 // ---------------------------------------------------------------------
-// 1단계. PDF 파일 읽기
-//   rag 폴더의 PDF를 바이트(Uint8Array)로 읽어 PDF 문서 객체로 엽니다.
-// ---------------------------------------------------------------------
-const pdfBytes = new Uint8Array(await readFile(PDF_FILE));
-const pdf = await getDocumentProxy(pdfBytes);
-
-// ---------------------------------------------------------------------
-// 2단계. 텍스트 추출
-//   모든 페이지의 글자를 하나의 문자열로 합칩니다.
+// 1~2단계. 문서 읽기 + 텍스트 추출
+//   profile.md 는 텍스트 그대로, profile.pdf 는 모든 페이지의 글자를 하나로 합칩니다.
 //   페이지 번호(숫자만 있는 줄)나 글머리표(•)처럼 의미 없는 줄은 지웁니다.
 // ---------------------------------------------------------------------
-const { totalPages, text: rawText } = await extractText(pdf, { mergePages: true });
+let rawText;
+let pageInfo = '';
+if (SOURCE_FILE === MD_FILE) {
+  rawText = await readFile(MD_FILE, 'utf8');
+} else {
+  const pdf = await getDocumentProxy(new Uint8Array(await readFile(PDF_FILE)));
+  const result = await extractText(pdf, { mergePages: true });
+  rawText = result.text;
+  pageInfo = `${result.totalPages}페이지, `;
+}
 const text = rawText
   .split('\n')
   .map((line) => line.trim())
   .filter((line) => line && !/^(\d+|•)$/.test(line))
   .join('\n');
-console.log(`1-2) PDF 읽기 완료: ${totalPages}페이지, ${text.length}자`);
+console.log(`1-2) ${path.basename(SOURCE_FILE)} 읽기 완료: ${pageInfo}${text.length}자`);
 
 // ---------------------------------------------------------------------
 // 3단계. Chunk 나누기
@@ -78,7 +83,7 @@ console.log(`4) 임베딩 완료: 벡터 크기 ${response.data[0].embedding.len
 //   (질문 임베딩도 같은 모델을 써야 하므로 모델 이름도 함께 저장)
 // ---------------------------------------------------------------------
 const vectorStore = {
-  source: 'profile.pdf',
+  source: path.basename(SOURCE_FILE),
   model: EMBEDDING_MODEL,
   createdAt: new Date().toISOString(),
   chunks: chunks.map((chunkText, i) => ({

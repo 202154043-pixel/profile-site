@@ -23,10 +23,11 @@ profile-site/
 ├── api/
 │   └── chat.js          # 챗봇 API: 검색 → ChatGPT 답변 (RAG 6~9단계)
 ├── rag/
-│   ├── profile.pdf      # 챗봇이 참고하는 원본 문서
+│   ├── profile.md       # 챗봇이 참고하는 원본 문서 (텍스트로 직접 수정)
+│   ├── profile.pdf      # 예전 원본 문서 (profile.md가 있으면 사용 안 함)
 │   └── vectors.json     # Chunk + 임베딩 벡터 (build:rag로 생성, git에 커밋)
 ├── scripts/
-│   ├── build-rag.mjs    # 인덱싱: PDF 읽기 → Chunk → 임베딩 → 저장 (RAG 1~5단계)
+│   ├── build-rag.mjs    # 인덱싱: 문서 읽기 → Chunk → 임베딩 → 저장 (RAG 1~5단계)
 │   └── dev-server.mjs   # 로컬 개발 서버 (Vercel 배포에는 포함 안 됨)
 ├── .env.example         # 환경변수 템플릿
 └── vercel.json
@@ -36,7 +37,7 @@ profile-site/
 
 **인덱싱 — `npm run build:rag` (미리 한 번)**
 
-1. `rag/profile.pdf` 읽기
+1. `rag/profile.md` 읽기 (없으면 `rag/profile.pdf`)
 2. 텍스트 추출 (페이지 번호 등 불필요한 줄 제거)
 3. 500자 단위 Chunk로 나누기 (100자씩 겹침)
 4. OpenAI Embedding(`text-embedding-3-small`)으로 각 Chunk를 벡터로 변환
@@ -47,7 +48,7 @@ profile-site/
 6. 질문을 임베딩하고 코사인 유사도로 가장 관련 있는 Chunk 3개 검색
 7. 검색된 Chunk를 Context로 ChatGPT API(기본 `gpt-4.1-mini`)에 전달
 8. 문서 내용만 근거로 답변, 문서에 없으면 모른다고 답변
-9. 문서에서 답을 찾은 경우 답변 하단에 `출처: profile.pdf` 표시
+9. 문서에서 답을 찾은 경우 답변 하단에 `출처: profile.md` 표시
 
 그 밖에: 질문 500자 제한, 최근 3턴 대화 기억, 오류 안내, 키가 없으면 "챗봇 준비 중입니다" 표시.
 
@@ -69,7 +70,7 @@ API 키는 코드에 넣지 않고 환경변수로만 읽습니다 (`process.env
 
 ## 문서를 수정하려면
 
-`rag/profile.pdf`를 교체 → `npm run build:rag` → `rag/vectors.json` 커밋 & push.
+`rag/profile.md`를 수정 → `npm run build:rag` → `rag/vectors.json` 커밋 & push.
 
 ## 수정할 곳
 

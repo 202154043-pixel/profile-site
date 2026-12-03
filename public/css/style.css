@@ -147,6 +147,14 @@ ul { margin: 0; padding: 0; list-style: none; }
 .card-title { font-size: 1.45rem; font-weight: 800; }
 .card-featured .card-title { font-size: 1.8rem; }
 .card-desc { color: var(--text-muted); }
+.card-desc strong { color: var(--text); font-weight: 600; }
+.card-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn-sm { height: 40px; padding: 0 18px; font-size: 0.9rem; }
+
+/* 기획서 바로 보기 */
+.plans-inner { text-align: center; }
+.plans-inner .section-title { margin-bottom: 32px; }
+.plan-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
 .card-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 4px; }
 .card h4 { font-size: 0.85rem; font-weight: 700; margin-bottom: 8px; color: var(--text); }
 .list li { position: relative; padding-left: 16px; font-size: 0.95rem; color: var(--text-muted); }
@@ -269,6 +277,7 @@ ul { margin: 0; padding: 0; list-style: none; }
   .hero-sub { font-size: 1rem; }
   .br-desktop { display: none; }
   .hero-actions .btn { flex: 1; }
+  .plan-actions .btn { flex: 1 1 100%; }
 
   .section { padding: 72px 0; }
   .section-title { margin-bottom: 32px; }
