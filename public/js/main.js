@@ -57,4 +57,28 @@ lightbox.querySelector('.lightbox-close').addEventListener('click', () => lightb
 // Click on the dimmed area (outside the image) closes it; Esc is handled by <dialog>
 lightbox.addEventListener('click', (e) => { if (e.target === lightbox) lightbox.close(); });
 
+// 숫자 요약: 프로젝트 수는 실제 카드 수로 계산
+const projectCards = [...document.querySelectorAll('.project-card')];
+const countEl = document.getElementById('project-count');
+if (countEl) countEl.textContent = String(projectCards.length);
+
+// 분야 필터
+const filterButtons = [...document.querySelectorAll('.filter-btn')];
+const moreTitle = document.getElementById('more-projects');
+const moreGrid = document.querySelector('.more-grid');
+const emptyMsg = document.querySelector('.filter-empty');
+filterButtons.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const f = btn.dataset.filter;
+    filterButtons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+    projectCards.forEach((card) => {
+      card.hidden = f !== 'all' && !card.dataset.cats.split(' ').includes(f);
+      if (!card.hidden) card.classList.add('visible'); // 숨겨졌던 카드도 페이드인 상태로
+    });
+    const moreVisible = moreGrid && [...moreGrid.children].some((c) => !c.hidden);
+    if (moreTitle) moreTitle.hidden = !moreVisible;
+    if (emptyMsg) emptyMsg.hidden = projectCards.some((c) => !c.hidden);
+  });
+});
+
 document.getElementById('year').textContent = new Date().getFullYear();
