@@ -78,7 +78,7 @@ function renderAll() {
   addMessage('assistant', WELCOME);
   history.forEach((m) => addMessage(m.role, m.content, { source: m.source }));
   if (!ready) addMessage('assistant', NOT_READY, { isNotice: true });
-  suggestions.hidden = history.length > 0 || !ready;
+  suggestions.hidden = !ready;
 }
 
 function setNotReady() {
@@ -168,6 +168,7 @@ async function send(text) {
     addMessage('assistant', msg, { isError: true });
   } finally {
     setPending(false);
+    suggestions.hidden = !ready;
     if (ready) input.focus();
   }
 }

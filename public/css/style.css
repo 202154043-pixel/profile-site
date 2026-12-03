@@ -148,6 +148,11 @@ ul { margin: 0; padding: 0; list-style: none; }
 .card-featured .card-title { font-size: 1.8rem; }
 .card-desc { color: var(--text-muted); }
 .card-desc strong { color: var(--text); font-weight: 600; }
+.card-thumb {
+  display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top;
+  border-radius: calc(var(--radius) - 6px); border: 1px solid var(--border); background: var(--bg-alt);
+}
+.card-featured .card-thumb { aspect-ratio: 16 / 7; }
 .card-links { display: flex; flex-wrap: wrap; gap: 8px; }
 .btn-sm { height: 40px; padding: 0 18px; font-size: 0.9rem; }
 
@@ -182,7 +187,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 }
 
 /* Awards */
-.award-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.award-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; } /* 4건 → 2×2 */
 .award-card { gap: 12px; padding: 20px 20px 28px; }
 .award-thumb {
   display: flex; align-items: center; justify-content: center;
@@ -285,5 +290,6 @@ ul { margin: 0; padding: 0; list-style: none; }
   .lightbox { padding: 64px 12px 12px; }
   .card { padding: 24px; }
   .card-featured .card-title { font-size: 1.55rem; }
+  .card-featured .card-thumb { aspect-ratio: 16 / 10; }
   .facts div { grid-template-columns: 88px 1fr; }
 }
