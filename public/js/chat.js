@@ -17,27 +17,37 @@ const notice = form.querySelector('.chat-notice');
 const NOT_READY = '챗봇 준비 중입니다. 조금만 기다려 주세요!';
 
 // ---------------------------------------------------------------------
-// 추천 질문 흐름 (화면에서만 처리, API 호출 없음)
-//   처음엔 START 4개를 보여 주고, 하나를 누르면 그 자리에 FOLLOW_UPS 의 다음 질문이 들어옵니다.
-//   이미 물어본 질문은 다시 나오지 않고, 빈자리는 MORE 에서 채웁니다. 항상 최대 4개.
+// 추천 질문 (화면에서만 처리, API 호출 없음)
+//   직전 질문·답변에 들어 있는 키워드로 대화 주제를 고르고, 그 주제의 질문을 2~3개 보여 줍니다.
+//   질문에 있는 키워드는 답변보다 2배로 셉니다. 이미 물어본 질문은 다시 나오지 않습니다.
 // ---------------------------------------------------------------------
-const MAX_SUGGESTIONS = 4;
+const MAX_SUGGESTIONS = 3;
+const MIN_SUGGESTIONS = 2;
 const ASKED_KEY = 'resume-chat-asked';
-const START = ['대표 프로젝트는?', '수상 경력은?', '시연할 수 있어?', '어떤 기술을 써?'];
-const FOLLOW_UPS = {
-  '대표 프로젝트는?': ['Radar Safe에서 맡은 역할은?', '나무톡은 어떤 서비스야?'],
-  '수상 경력은?': ['캡스톤 장려상은 어떤 대회야?'],
-  '시연할 수 있어?': ['Radar Safe 시연 화면은?', '나무톡 체험 방법은?'],
-  '어떤 기술을 써?': ['테스트 경험이 있어?', 'Python, SQL도 해 봤어?'],
-  'Radar Safe에서 맡은 역할은?': ['어떤 설계 문서를 써 봤어?', 'Radar Safe의 AI 기능은?'],
-  '나무톡은 어떤 서비스야?': ['나무톡 수익 모델은?', '나무톡 체험 방법은?'],
-  '캡스톤 장려상은 어떤 대회야?': ['다른 공모전 수상도 알려 줘'],
-  'Radar Safe 시연 화면은?': ['Radar Safe의 AI 기능은?', '귀가동행은 어떻게 동작해?'],
-  '테스트 경험이 있어?': ['More Projects에는 뭐가 있어?'],
-  'Python, SQL도 해 봤어?': ['Excel MCP 재고관리 AI는 뭐야?'],
-  '어떤 설계 문서를 써 봤어?': ['기획 역량을 보여 주는 프로젝트는?'],
-};
-const MORE = ['기획 역량을 보여 주는 프로젝트는?', 'More Projects에는 뭐가 있어?', 'AI 관련 경험은?', '올리브영 리디자인은 뭘 했어?', 'EMO-LOG는 어떤 프로젝트야?'];
+const START = ['대표 프로젝트는?', '수상 경력 알려줘', '시연 볼 수 있어?'];
+const TOPICS = [
+  { keywords: ['수상', '상장', '공모전', '대회', '장려상', '우수상', '경진'],
+    questions: ['캡스톤 장려상은 어떤 대회야?', '순천시 AI 공모전에선 뭘 제안했어?', '해양시민 공모전 수상작은?'] },
+  { keywords: ['시연', '데모', '체험', '직접', '볼 수', 'pdf', 'qr'],
+    questions: ['Radar Safe 시연 화면 구성은?', '나무톡 체험 방법은?', '휴대폰으로도 볼 수 있어?'] },
+  { keywords: ['radar', '레이더', '캡스톤', '귀가', '안전 앱', '팀장'],
+    questions: ['Radar Safe에서 맡은 역할은?', 'Radar Safe의 AI 기능은?', 'Radar Safe 시연 볼 수 있어?'] },
+  { keywords: ['나무톡', '나무', '과일', '가족'],
+    questions: ['나무톡 수익 모델은?', '나무톡 체험 방법은?', '나무톡 기획서 볼 수 있어?'] },
+  { keywords: ['올리브영', '리디자인', 'figma', 'ux', '디자인'],
+    questions: ['올리브영 리디자인은 뭘 했어?', 'UX 리서치는 어떻게 했어?', '디자인 강점은?'] },
+  { keywords: ['기술', '스택', '언어', 'python', 'sql', 'c++', 'flutter', 'firebase'],
+    questions: ['Python, SQL도 해 봤어?', 'Flutter로 뭘 만들었어?', 'AI 관련 경험은?'] },
+  { keywords: ['테스트', 'qa', '품질', '결함'],
+    questions: ['테스트케이스는 몇 개 썼어?', '자동 테스트는 어떻게 했어?', 'More Projects에는 뭐가 있어?'] },
+  { keywords: ['기획', '설계', '문서', 'srs', '유스케이스', 'dfd', '아키텍처'],
+    questions: ['어떤 설계 문서를 써 봤어?', 'Clean Architecture는 어떻게 적용했어?', '기획 역량을 보여 주는 프로젝트는?'] },
+  { keywords: ['ai', 'rag', 'mcp', '챗봇', 'llm', 'claude', 'chatgpt'],
+    questions: ['AI 관련 경험은?', '이 챗봇은 어떻게 만들었어?', 'Excel MCP 재고관리 AI는 뭐야?'] },
+  { keywords: ['프로젝트', '포트폴리오', '작업'],
+    questions: ['대표 프로젝트는?', 'More Projects에는 뭐가 있어?', 'EMO-LOG는 어떤 프로젝트야?'] },
+];
+const ALL_QUESTIONS = new Set([...START, ...TOPICS.flatMap((t) => t.questions)]);
 
 let history = loadHistory();
 let asked = new Set(loadJson(ASKED_KEY, []));
@@ -71,39 +81,34 @@ function saveAsked() {
   }
 }
 
-let pendingSuggestions = []; // 자리가 없어 잠시 빠진 질문 — 빈자리가 생기면 먼저 다시 보여 줌
-const canShow = (q) => !asked.has(q) && !shownSuggestions.includes(q);
+const countHits = (text, keywords) => keywords.reduce((n, k) => n + (text.includes(k) ? 1 : 0), 0);
 
-// 빈자리를 대기 질문 → START → MORE 순으로 채워 최대 4개 유지
-function fillSuggestions() {
-  for (const q of [...pendingSuggestions, ...START, ...MORE]) {
-    if (shownSuggestions.length >= MAX_SUGGESTIONS) break;
-    if (canShow(q)) shownSuggestions.push(q);
-  }
-  pendingSuggestions = pendingSuggestions.filter(canShow);
+// 직전 질문(가중치 2)과 답변(가중치 1)으로 주제 점수를 매겨 높은 순으로 돌려줌
+function rankTopics(question, answer) {
+  const q = question.toLowerCase();
+  const a = answer.toLowerCase();
+  return TOPICS
+    .map((t) => ({ t, score: countHits(q, t.keywords) * 2 + countHits(a, t.keywords) }))
+    .filter((x) => x.score > 0)
+    .sort((x, y) => y.score - x.score)
+    .map((x) => x.t);
 }
 
-// 질문을 물어본 것으로 기록하고, 그 자리에 다음 질문을 넣음
-//   4개를 넘으면 빼는 순서: ① 예전에 들어온 꼬리 질문 → ② 처음 4개(START). 이번에 들어온 질문은 빼지 않음
-//   자리가 없어 빠진 START 질문은 다음 클릭 때 가장 먼저 돌아옴
-function advanceSuggestions(question) {
-  asked.add(question);
-  saveAsked();
-  const at = shownSuggestions.indexOf(question);
-  shownSuggestions = shownSuggestions.filter((q) => q !== question);
-  const next = (FOLLOW_UPS[question] ?? []).filter(canShow);
-  shownSuggestions.splice(at === -1 ? 0 : at, 0, ...next);
-  const backStart = pendingSuggestions.filter((q) => START.includes(q) && canShow(q));
-  shownSuggestions.push(...backStart);
-  pendingSuggestions = pendingSuggestions.filter((q) => !backStart.includes(q));
-  while (shownSuggestions.length > MAX_SUGGESTIONS) {
-    const pick = (test) => shownSuggestions.findLastIndex(test);
-    let i = pick((q) => !START.includes(q) && !next.includes(q));
-    if (i === -1) i = pick((q) => !next.includes(q));
-    if (i === -1) i = shownSuggestions.length - 1;
-    pendingSuggestions.unshift(...shownSuggestions.splice(i, 1));
-  }
-  fillSuggestions();
+// 직전 대화 주제에 맞는 질문 2~3개를 고름. 모자라면 다음 주제 → 시작 질문 순으로 채움
+function updateSuggestions(question = '', answer = '') {
+  const picks = [];
+  const add = (list, limit) => {
+    for (const s of list) {
+      if (picks.length >= limit) return;
+      if (!asked.has(s) && s !== question && !picks.includes(s)) picks.push(s);
+    }
+  };
+  const [best, ...rest] = rankTopics(question, answer);
+  if (best) add(best.questions, MAX_SUGGESTIONS);
+  for (const t of rest) add(t.questions, MIN_SUGGESTIONS);
+  add(START, picks.length ? MIN_SUGGESTIONS : MAX_SUGGESTIONS);
+  for (const t of TOPICS) add(t.questions, MIN_SUGGESTIONS);
+  shownSuggestions = picks;
   renderSuggestions();
 }
 
@@ -119,10 +124,8 @@ function renderSuggestions() {
 
 function resetSuggestions() {
   asked = new Set();
-  pendingSuggestions = [];
   saveAsked();
-  shownSuggestions = START.slice(0, MAX_SUGGESTIONS);
-  renderSuggestions();
+  updateSuggestions();
 }
 
 function saveHistory() {
@@ -174,11 +177,10 @@ function renderAll() {
   addMessage('assistant', WELCOME);
   history.forEach((m) => addMessage(m.role, m.content, { source: m.source }));
   if (!ready) addMessage('assistant', NOT_READY, { isNotice: true });
-  if (!shownSuggestions.length) {
-    shownSuggestions = START.filter((q) => !asked.has(q));
-    fillSuggestions();
-  }
-  renderSuggestions();
+  // 새로고침해도 마지막 대화 주제에 맞춰 추천 질문을 다시 고름
+  const lastQ = history.findLast((m) => m.role === 'user')?.content ?? '';
+  const lastA = history.findLast((m) => m.role === 'assistant')?.content ?? '';
+  updateSuggestions(lastQ, lastA);
 }
 
 function setNotReady() {
@@ -227,11 +229,12 @@ async function send(text) {
   if (message.length > MAX_LEN) return showNotice(`질문은 ${MAX_LEN}자 이내로 입력해 주세요.`);
 
   showNotice('');
-  // 추천 질문과 같은 질문이면(직접 입력해도) 다음 질문으로 넘김
-  if (START.includes(message) || MORE.includes(message) || message in FOLLOW_UPS
-      || Object.values(FOLLOW_UPS).some((list) => list.includes(message))) {
-    advanceSuggestions(message);
+  // 추천 질문과 같은 질문이면(직접 입력해도) 다시 추천하지 않음
+  if (ALL_QUESTIONS.has(message)) {
+    asked.add(message);
+    saveAsked();
   }
+  let answerText = '';
   suggestions.hidden = true;
   addMessage('user', message);
   input.value = '';
@@ -262,6 +265,7 @@ async function send(text) {
     }
 
     addMessage('assistant', data.answer, { source: data.source });
+    answerText = data.answer;
     history.push({ role: 'user', content: message }, { role: 'assistant', content: data.answer, source: data.source });
     history = history.slice(-MAX_HISTORY);
     saveHistory();
@@ -273,7 +277,7 @@ async function send(text) {
     addMessage('assistant', msg, { isError: true });
   } finally {
     setPending(false);
-    renderSuggestions();
+    updateSuggestions(message, answerText);
     if (ready) input.focus();
   }
 }
