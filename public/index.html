@@ -456,12 +456,8 @@
       </button>
     </header>
     <div class="chat-messages" aria-live="polite"></div>
-    <div class="chat-suggestions">
-      <button type="button">대표 프로젝트는?</button>
-      <button type="button">Radar Safe에서 맡은 역할은?</button>
-      <button type="button">수상 경력은?</button>
-      <button type="button">나무톡은 어떤 서비스야?</button>
-    </div>
+    <!-- 추천 질문은 js/chat.js 의 SUGGESTION_FLOW 로 그려집니다 -->
+    <div class="chat-suggestions" aria-label="추천 질문"></div>
     <form class="chat-form">
       <div class="chat-input-row">
         <textarea rows="1" placeholder="김태진 님에 대해 물어보세요" aria-label="질문 입력"></textarea>

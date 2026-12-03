@@ -16,7 +16,32 @@ const notice = form.querySelector('.chat-notice');
 
 const NOT_READY = '챗봇 준비 중입니다. 조금만 기다려 주세요!';
 
+// ---------------------------------------------------------------------
+// 추천 질문 흐름 (화면에서만 처리, API 호출 없음)
+//   처음엔 START 4개를 보여 주고, 하나를 누르면 그 자리에 FOLLOW_UPS 의 다음 질문이 들어옵니다.
+//   이미 물어본 질문은 다시 나오지 않고, 빈자리는 MORE 에서 채웁니다. 항상 최대 4개.
+// ---------------------------------------------------------------------
+const MAX_SUGGESTIONS = 4;
+const ASKED_KEY = 'resume-chat-asked';
+const START = ['대표 프로젝트는?', '수상 경력은?', '시연할 수 있어?', '어떤 기술을 써?'];
+const FOLLOW_UPS = {
+  '대표 프로젝트는?': ['Radar Safe에서 맡은 역할은?', '나무톡은 어떤 서비스야?'],
+  '수상 경력은?': ['캡스톤 장려상은 어떤 대회야?'],
+  '시연할 수 있어?': ['Radar Safe 시연 화면은?', '나무톡 체험 방법은?'],
+  '어떤 기술을 써?': ['테스트 경험이 있어?', 'Python, SQL도 해 봤어?'],
+  'Radar Safe에서 맡은 역할은?': ['어떤 설계 문서를 써 봤어?', 'Radar Safe의 AI 기능은?'],
+  '나무톡은 어떤 서비스야?': ['나무톡 수익 모델은?', '나무톡 체험 방법은?'],
+  '캡스톤 장려상은 어떤 대회야?': ['다른 공모전 수상도 알려 줘'],
+  'Radar Safe 시연 화면은?': ['Radar Safe의 AI 기능은?', '귀가동행은 어떻게 동작해?'],
+  '테스트 경험이 있어?': ['More Projects에는 뭐가 있어?'],
+  'Python, SQL도 해 봤어?': ['Excel MCP 재고관리 AI는 뭐야?'],
+  '어떤 설계 문서를 써 봤어?': ['기획 역량을 보여 주는 프로젝트는?'],
+};
+const MORE = ['기획 역량을 보여 주는 프로젝트는?', 'More Projects에는 뭐가 있어?', 'AI 관련 경험은?', '올리브영 리디자인은 뭘 했어?', 'EMO-LOG는 어떤 프로젝트야?'];
+
 let history = loadHistory();
+let asked = new Set(loadJson(ASKED_KEY, []));
+let shownSuggestions = [];
 let pending = false;
 let ready = true; // 서버에 API 키가 없으면 false
 
@@ -27,6 +52,77 @@ function loadHistory() {
   } catch {
     return [];
   }
+}
+
+function loadJson(key, fallback) {
+  try {
+    const v = JSON.parse(sessionStorage.getItem(key));
+    return Array.isArray(v) ? v : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function saveAsked() {
+  try {
+    sessionStorage.setItem(ASKED_KEY, JSON.stringify([...asked]));
+  } catch {
+    // 저장 불가여도 동작에는 문제 없음
+  }
+}
+
+let pendingSuggestions = []; // 자리가 없어 잠시 빠진 질문 — 빈자리가 생기면 먼저 다시 보여 줌
+const canShow = (q) => !asked.has(q) && !shownSuggestions.includes(q);
+
+// 빈자리를 대기 질문 → START → MORE 순으로 채워 최대 4개 유지
+function fillSuggestions() {
+  for (const q of [...pendingSuggestions, ...START, ...MORE]) {
+    if (shownSuggestions.length >= MAX_SUGGESTIONS) break;
+    if (canShow(q)) shownSuggestions.push(q);
+  }
+  pendingSuggestions = pendingSuggestions.filter(canShow);
+}
+
+// 질문을 물어본 것으로 기록하고, 그 자리에 다음 질문을 넣음
+//   4개를 넘으면 빼는 순서: ① 예전에 들어온 꼬리 질문 → ② 처음 4개(START). 이번에 들어온 질문은 빼지 않음
+//   자리가 없어 빠진 START 질문은 다음 클릭 때 가장 먼저 돌아옴
+function advanceSuggestions(question) {
+  asked.add(question);
+  saveAsked();
+  const at = shownSuggestions.indexOf(question);
+  shownSuggestions = shownSuggestions.filter((q) => q !== question);
+  const next = (FOLLOW_UPS[question] ?? []).filter(canShow);
+  shownSuggestions.splice(at === -1 ? 0 : at, 0, ...next);
+  const backStart = pendingSuggestions.filter((q) => START.includes(q) && canShow(q));
+  shownSuggestions.push(...backStart);
+  pendingSuggestions = pendingSuggestions.filter((q) => !backStart.includes(q));
+  while (shownSuggestions.length > MAX_SUGGESTIONS) {
+    const pick = (test) => shownSuggestions.findLastIndex(test);
+    let i = pick((q) => !START.includes(q) && !next.includes(q));
+    if (i === -1) i = pick((q) => !next.includes(q));
+    if (i === -1) i = shownSuggestions.length - 1;
+    pendingSuggestions.unshift(...shownSuggestions.splice(i, 1));
+  }
+  fillSuggestions();
+  renderSuggestions();
+}
+
+function renderSuggestions() {
+  suggestions.replaceChildren(...shownSuggestions.map((q) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = q;
+    return b;
+  }));
+  suggestions.hidden = !ready || pending || shownSuggestions.length === 0;
+}
+
+function resetSuggestions() {
+  asked = new Set();
+  pendingSuggestions = [];
+  saveAsked();
+  shownSuggestions = START.slice(0, MAX_SUGGESTIONS);
+  renderSuggestions();
 }
 
 function saveHistory() {
@@ -78,7 +174,11 @@ function renderAll() {
   addMessage('assistant', WELCOME);
   history.forEach((m) => addMessage(m.role, m.content, { source: m.source }));
   if (!ready) addMessage('assistant', NOT_READY, { isNotice: true });
-  suggestions.hidden = !ready;
+  if (!shownSuggestions.length) {
+    shownSuggestions = START.filter((q) => !asked.has(q));
+    fillSuggestions();
+  }
+  renderSuggestions();
 }
 
 function setNotReady() {
@@ -127,6 +227,11 @@ async function send(text) {
   if (message.length > MAX_LEN) return showNotice(`질문은 ${MAX_LEN}자 이내로 입력해 주세요.`);
 
   showNotice('');
+  // 추천 질문과 같은 질문이면(직접 입력해도) 다음 질문으로 넘김
+  if (START.includes(message) || MORE.includes(message) || message in FOLLOW_UPS
+      || Object.values(FOLLOW_UPS).some((list) => list.includes(message))) {
+    advanceSuggestions(message);
+  }
   suggestions.hidden = true;
   addMessage('user', message);
   input.value = '';
@@ -168,7 +273,7 @@ async function send(text) {
     addMessage('assistant', msg, { isError: true });
   } finally {
     setPending(false);
-    suggestions.hidden = !ready;
+    renderSuggestions();
     if (ready) input.focus();
   }
 }
@@ -184,6 +289,7 @@ panel.querySelector('.chat-close').addEventListener('click', () => setOpen(false
 panel.querySelector('.chat-reset').addEventListener('click', () => {
   history = [];
   saveHistory();
+  resetSuggestions();
   renderAll();
   showNotice('');
 });

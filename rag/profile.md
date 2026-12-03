@@ -110,17 +110,53 @@ Radar Safe 팀이 앱의 품질을 확인하기 위해 팀 단위로 진행한 �
 - 주요 작업: 프로필 페이지 기획·제작, ChatGPT API 챗봇, 문서 기반 RAG, Vercel 배포
 - 사용 기술: HTML, CSS, JavaScript, Node.js, OpenAI API, GitHub, Vercel
 
+### 4-9. 기타 프로젝트: Excel MCP 재고관리 AI (수업 실습 · 개인)
+
+엑셀로 관리하는 재고표를 AI가 직접 조회하고 수정할 수 있게 만든 프로젝트입니다. Python으로 MCP(Model Context Protocol) 서버를 만들어, AI가 쓸 수 있는 도구 3개(전체 재고 조회, 최소재고보다 부족한 상품 조회, 상품 재고 수정)를 제공했습니다. 같은 서버에서 재고 현황을 보여 주는 로컬 웹 화면도 함께 동작합니다.
+
+- 사용 기술: Python, MCP 서버, openpyxl(엑셀 읽기·쓰기), 로컬 웹(HTML·JavaScript)
+- 분야: 개발, AI
+
+### 4-10. 기타 프로젝트: 소프트웨어공학과 홍보 포스터 (HTML)
+
+소프트웨어공학과를 알리는 홍보 포스터를 HTML로 제작했습니다.
+
+- 사용 기술: HTML, CSS
+- 분야: 디자인, 개발
+
+### More Projects 목록 (대표 프로젝트 외 5개)
+
+프로필 페이지의 More Projects에는 다음 5개가 있습니다.
+1. EMO-LOG — 감성 다이어리 웹 앱 (웹프로그래밍 수업, 개인, Vanilla JavaScript SPA)
+2. Radar Safe 테스트 프로젝트 — 팀 품질 관리 (테스트케이스 220개, 자동 테스트 180개 PASS, 결함 9건 수정)
+3. 프로필 웹사이트 — 이 사이트 (ChatGPT API 챗봇, 문서 기반 RAG, Vercel 배포)
+4. Excel MCP 재고관리 AI — MCP 서버와 로컬 웹 (Python)
+5. 소프트웨어공학과 홍보 포스터 — HTML
+대표 프로젝트 4개(Radar Safe, 나무톡, 올리브영 앱 리디자인, Roblox AI NPC 챗봇)와 합쳐 프로젝트는 모두 9개입니다. 프로필 페이지에서 기획 / 개발 / QA·테스트 / 디자인 / AI 분야 필터로 골라 볼 수 있습니다.
+
 ## 5. 기술 스택
 
+- 프로그래밍 언어: Python, C/C++, SQL (그 밖에 Dart, JavaScript)
 - 기획: 서비스 기획, UX 리서치, 수익 모델 설계
 - 모바일: Flutter, Dart
-- 백엔드·데이터: Firebase(Firestore), Node.js, Python, 공공데이터 API(기상청 날씨 API)
+- 백엔드·데이터: Firebase(Firestore), Node.js, 공공데이터 API(기상청 날씨 API), MCP 서버
 - 웹: HTML, CSS, JavaScript(Vanilla JS SPA, Canvas API, Web Audio API, localStorage)
 - AI: Claude API, ChatGPT(OpenAI) API, MCP, RAG, TFLite
 - 디자인: Figma, UX 리서치, 유저 플로우, 와이어프레임
 - 협업·배포: Git, GitHub, Vercel
 - 설계 문서: 요구사항 명세서(SRS), 유스케이스, DFD
 - 테스트: 단위·통합 테스트, 테스트케이스 작성, 결함 관리
+
+### 프로그래밍 언어 경험 (Python, C/C++, SQL)
+
+김태진은 Python, C/C++, SQL을 다룰 수 있습니다. Python은 Excel MCP 재고관리 AI의 MCP 서버를 만들 때 사용했습니다. C/C++와 SQL은 기술 스택에 포함된 언어이며, 이 문서에는 이 두 언어로 만든 별도 프로젝트는 적혀 있지 않습니다.
+
+### 설계 문서 경험
+
+김태진은 요구사항을 문서로 정리하는 일에 강점이 있습니다.
+- Radar Safe(캡스톤 디자인): 요구사항 명세서(SRS), 유스케이스, DFD(데이터 흐름도)를 작성했고, 1학기 캡스톤 최종보고서를 작성했습니다. 이 문서들을 팀의 기준 문서로 활용했습니다.
+- 프로필 페이지·나무톡: 서비스 기획서를 작성했습니다(프로필 페이지 기획서, 나무톡 서비스 기획서는 프로필 페이지에서 바로 볼 수 있음).
+- 올리브영 앱 리디자인: AS-IS 분석, 유저 플로우, 와이어프레임 문서를 만들었습니다.
 
 ## 6. 수상 경력
 
@@ -223,7 +259,16 @@ A. 밤에 혼자 귀가하는 학생을 위한 Android 안전 앱입니다. 재�
 Q. EMO-LOG는 어떤 프로젝트인가요?
 A. 오늘의 감정을 고르고 짧게 기록하는 감성 다이어리 웹 앱으로, 웹프로그래밍 수업에서 개인으로 진행했습니다. 기획부터 화면 설계, 개발, 발표 자료까지 모두 맡았고, Vanilla JavaScript SPA, localStorage, Canvas API 파티클 배경, Web Audio API 멜로디를 사용했습니다.
 
-Q. 테스트나 품질 관리 경험이 있나요?
+Q. More Projects에는 뭐가 있어?
+A. EMO-LOG(감성 다이어리 웹), Radar Safe 테스트 프로젝트, 프로필 웹사이트(챗봇·RAG·Vercel), Excel MCP 재고관리 AI(MCP 서버·로컬 웹), 소프트웨어공학과 홍보 포스터(HTML) 5개입니다.
+
+Q. 어떤 설계 문서를 써 봤어?
+A. Radar Safe에서 요구사항 명세서(SRS), 유스케이스, DFD와 1학기 캡스톤 최종보고서를 작성했고, 프로필 페이지 기획서와 나무톡 서비스 기획서도 직접 썼습니다.
+
+Q. Python, SQL도 해 봤어? / 어떤 언어를 써?
+A. Python, C/C++, SQL을 다룰 수 있습니다. Python은 Excel MCP 재고관리 AI의 MCP 서버에 사용했습니다. 모바일은 Dart(Flutter), 웹은 JavaScript를 사용합니다.
+
+Q. 테스트 경험 있어? / 테스트나 품질 관리 경험이 있나요?
 A. 김태진 님이 팀장을 맡은 Radar Safe 팀이 단위 테스트 70개, 통합 테스트 180개, 보안 규칙 시험, 테스트케이스 220개 작성, 결함 9건 수정, 실기기 테스트 목록 정리를 진행했습니다. 이 수치는 팀 전체의 결과이고, 테스트 중 김태진 님 개인의 담당 범위는 문서에 따로 적혀 있지 않습니다.
 
 Q. 취미는 무엇인가요?
