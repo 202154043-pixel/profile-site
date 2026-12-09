@@ -89,30 +89,47 @@ ul { margin: 0; padding: 0; list-style: none; }
 .nav-toggle[aria-expanded="true"] span:first-child { top: 19px; transform: rotate(45deg); }
 .nav-toggle[aria-expanded="true"] span:last-child { top: 19px; transform: rotate(-45deg); }
 
-/* ===== Hero ===== */
-.hero { padding: 128px 0 128px; }
-/* 한글 어절 단위 줄바꿈, 긴 단어만 예외로 끊기 */
-.hero-title, .hero-sub, .eyebrow { word-break: keep-all; overflow-wrap: break-word; }
-.eyebrow {
-  display: inline-block; font-size: 0.85rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
-  color: var(--accent); margin-bottom: 20px;
-}
-.hero-title { font-size: clamp(2.1rem, 5.6vw, 3.6rem); font-weight: 800; letter-spacing: -0.035em; line-height: 1.22; }
-.hero-title em { font-style: normal; color: var(--accent); }
-.hero-sub { margin-top: 28px; font-size: 1.1rem; color: var(--text-muted); }
-.hero-sub strong { color: var(--text); font-weight: 600; }
-.hero-actions { margin-top: 36px; display: flex; gap: 12px; flex-wrap: wrap; }
+/* ===== Hero: 첫 화면만 봐도 이름 · 수상 4회 · 상장이 보이게 (흑백 톤) ===== */
+.hero { padding: 56px 0 72px; }
+.hero-name { font-size: 0.95rem; font-weight: 800; letter-spacing: 0.14em; }
+.hero-name span { font-weight: 600; letter-spacing: 0.02em; color: var(--text-muted); }
+.hero-title, .hero-big, .as-text, .feat-link { word-break: keep-all; overflow-wrap: break-word; }
+.hero-title { margin-top: 20px; font-size: clamp(1.35rem, 2.6vw, 1.9rem); font-weight: 700; letter-spacing: -0.02em; color: var(--text-muted); }
+.hero-big { margin-top: 8px; font-size: clamp(2.2rem, 6vw, 4.2rem); font-weight: 800; letter-spacing: -0.04em; line-height: 1.15; color: var(--text); }
+.hero-big span { display: inline-block; white-space: pre; }
 
-/* 숫자 요약 */
-.stats-row {
-  margin: 56px 0 0; display: grid; grid-template-columns: repeat(4, 1fr);
-  border-top: 1px solid var(--border); max-width: 880px;
+/* 수상 4건 가로 띠 */
+.award-strip {
+  margin: 40px 0 0; padding: 0; list-style: none;
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
 }
-.stats-row div { padding: 20px 20px 0 0; }
-.stats-row div + div { padding-left: 20px; border-left: 1px solid var(--border); }
-.stats-row dt { font-size: 0.85rem; color: var(--text-muted); font-weight: 600; }
-.stats-row dd { margin: 4px 0 0; font-size: 1.9rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.2; }
-.stats-row dd.dd-text { font-size: 1.05rem; line-height: 1.5; padding-top: 8px; }
+.award-strip-btn {
+  width: 100%; height: 100%; display: flex; gap: 14px; align-items: flex-start; text-align: left;
+  padding: 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface);
+  color: var(--text); font: inherit; cursor: zoom-in; transition: border-color 0.15s, transform 0.15s;
+}
+.award-strip-btn:hover { border-color: var(--text); transform: translateY(-2px); }
+.award-strip-btn:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.award-strip-btn img {
+  flex: none; width: 64px; height: auto; aspect-ratio: 1000 / 1414; object-fit: cover;
+  border-radius: 3px; border: 1px solid var(--border); background: #fff;
+}
+.as-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.as-prize { font-size: 0.8rem; font-weight: 700; color: var(--text-muted); line-height: 1.4; }
+.as-name { font-size: 0.95rem; font-weight: 800; line-height: 1.35; }
+.as-idea { font-size: 0.9rem; color: var(--text-muted); line-height: 1.45; }
+
+/* 대표 프로젝트 바로가기 */
+.hero-featured { margin-top: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.feat-link {
+  display: grid; gap: 4px; padding: 20px 22px; border-radius: 12px;
+  background: var(--text); color: var(--bg); transition: opacity 0.15s, transform 0.15s;
+}
+.feat-link:hover { opacity: 0.9; transform: translateY(-2px); }
+.feat-label { font-size: 0.8rem; font-weight: 600; opacity: 0.7; }
+.feat-title { font-size: 1.3rem; font-weight: 800; letter-spacing: -0.02em; }
+.feat-desc { font-size: 0.95rem; opacity: 0.85; line-height: 1.5; }
+.feat-go { margin-top: 6px; font-size: 0.88rem; font-weight: 700; }
 
 .btn {
   display: inline-flex; align-items: center; justify-content: center;
@@ -204,6 +221,24 @@ ul { margin: 0; padding: 0; list-style: none; }
 .filter-btn[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--bg); }
 .filter-empty { color: var(--text-muted); margin-bottom: 16px; }
 .project-card[hidden] { display: none; }
+
+/* 문제 → 아이디어 → 결과 */
+.pir { margin: 0; display: grid; gap: 10px; }
+.pir div { display: grid; grid-template-columns: 72px 1fr; gap: 12px; align-items: baseline; }
+.pir dt { font-size: 0.85rem; font-weight: 800; color: var(--text); }
+.pir dd { margin: 0; font-size: 1rem; line-height: 1.6; color: var(--text); }
+.pir div:not(:last-child) dd { color: var(--text-muted); }
+.card-more { border-top: 1px solid var(--border); padding-top: 12px; }
+.card-more summary {
+  cursor: pointer; font-size: 0.92rem; font-weight: 700; color: var(--text-muted); list-style: none;
+  display: inline-flex; align-items: center; gap: 6px; min-height: 32px;
+}
+.card-more summary::-webkit-details-marker { display: none; }
+.card-more summary::before { content: "+"; font-weight: 800; width: 1em; text-align: center; }
+.card-more[open] summary::before { content: "−"; }
+.card-more summary:hover { color: var(--text); }
+.card-more-body { display: flex; flex-direction: column; gap: 16px; padding-top: 12px; }
+.card-more-body .tags { margin-top: 0; padding-top: 0; }
 
 /* More Projects */
 .more-title { font-size: 1.3rem; font-weight: 800; margin: 80px 0 24px; }
@@ -324,8 +359,7 @@ ul { margin: 0; padding: 0; list-style: none; }
   .about-grid { grid-template-columns: 1fr; gap: 24px; }
   .skill-grid { grid-template-columns: repeat(2, 1fr); }
   .more-grid { grid-template-columns: repeat(2, 1fr); }
-  .stats-row { grid-template-columns: repeat(2, 1fr); }
-  .stats-row div:nth-child(3) { padding-left: 0; border-left: 0; }
+  .award-strip { grid-template-columns: repeat(2, 1fr); }
   .award-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
@@ -344,21 +378,26 @@ ul { margin: 0; padding: 0; list-style: none; }
   .site-nav a { padding: 14px 4px; font-size: 1.05rem; border-bottom: 1px solid var(--border); }
   .site-nav .nav-cta { margin-top: 12px; text-align: center; border-bottom: 0; padding: 12px; }
 
-  .hero { padding: 80px 0 96px; }
-  .hero-sub { font-size: 1rem; }
-  .br-desktop { display: none; }
-  .hero-title { font-size: clamp(1.7rem, 8.2vw, 2.4rem); }
-  .hero-actions .btn { flex: 1; }
+  .hero { padding: 24px 0 56px; }
+  .hero-title { margin-top: 12px; font-size: 1.3rem; }
+  .hero-big { margin-top: 4px; font-size: 2.15rem; }
+  .hero-big span { display: block; }
+  .hero-big .hb-dot { display: none; }  /* 줄 앞에 "·"가 오지 않게 */
+  /* 390px 첫 화면에 상장 4건이 모두 보이도록 세로로 촘촘히 */
+  .award-strip { margin-top: 20px; grid-template-columns: 1fr; gap: 8px; }
+  .award-strip-btn { padding: 8px 12px; gap: 12px; align-items: center; }
+  .award-strip-btn img { width: 40px; }
+  .as-text { gap: 1px; }
+  .as-prize { font-size: 0.75rem; }
+  .as-name { font-size: 0.9rem; }
+  .as-idea { font-size: 0.85rem; }
+  .hero-featured { grid-template-columns: 1fr; margin-top: 12px; }
+  .pir div { grid-template-columns: 1fr; gap: 2px; }
   .plan-actions .btn { flex: 1 1 100%; }
 
   .section { padding: 88px 0; }
   .section-title { margin-bottom: 40px; }
   .project-grid, .card-cols, .skill-grid, .award-grid, .contact-links, .more-grid { grid-template-columns: 1fr; }
-  .stats-row { margin-top: 40px; }
-  .stats-row div { padding: 16px 12px 4px 0; }
-  .stats-row div + div { padding-left: 12px; }
-  .stats-row dd { font-size: 1.5rem; }
-  .stats-row dd.dd-text { font-size: 0.95rem; padding-top: 4px; }
   .filter-bar { margin-top: -28px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
   .filter-bar::-webkit-scrollbar { display: none; }
   .filter-btn { flex: none; }

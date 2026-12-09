@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>김태진 | Software Developer</title>
-  <meta name="description" content="기획부터 아키텍처까지 설계하는 소프트웨어 개발자 김태진의 프로필" />
-  <meta property="og:title" content="김태진 | Software Developer" />
-  <meta property="og:description" content="기획부터 아키텍처까지 설계하는 소프트웨어 개발자" />
+  <title>김태진 | 아이디어 기획 · 공모전 수상 4회</title>
+  <meta name="description" content="문제를 찾고, 아이디어로 증명하는 기획자 김태진. 공모전 수상 4회." />
+  <meta property="og:title" content="김태진 | 아이디어 기획 · 공모전 수상 4회" />
+  <meta property="og:description" content="문제를 찾고, 아이디어로 증명하는 기획자 김태진. 공모전 수상 4회." />
   <meta property="og:type" content="website" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
@@ -32,22 +32,70 @@
   </header>
 
   <main>
-    <!-- Hero -->
+    <!-- Hero: 아이디어로 상 받는 기획자 — 첫 화면에서 이름·수상 4회·상장까지 보이게 -->
     <section class="hero">
       <div class="container">
-        <p class="eyebrow">배화여자대학교 소프트웨어공학과 김태진</p>
-        <h1 class="hero-title">요구사항을 정의하고,<br>구조를 세우고,<br><em>끝까지 구현합니다.</em></h1>
-        <p class="hero-sub">기획부터 아키텍처, 구현과 테스트까지.<br> 제품이 만들어지는 전 과정을 설계합니다.</p>
-        <div class="hero-actions">
-          <a href="#projects" class="btn btn-primary">프로젝트 보기</a>
-          <a href="#contact" class="btn btn-ghost">연락하기</a>
+        <p class="hero-name">TAEJIN KIM <span>/ 김태진</span></p>
+        <h1 class="hero-title">문제를 찾고, 아이디어로 증명합니다</h1>
+        <p class="hero-big"><span>공모전 수상 4회</span><span class="hb-dot"> · </span><span>아이디어 기획</span></p>
+
+        <ol class="award-strip" aria-label="수상 4건 (누르면 상장 크게 보기)">
+          <li>
+            <button class="award-strip-btn" type="button" aria-label="순천시 인공지능(AI) 아이디어 공모전 우수상 상장 크게 보기">
+              <img src="/images/award/award-suncheon-ai.jpg" alt="순천시 인공지능(AI) 아이디어 공모전 우수상 상장" width="1000" height="1414" />
+              <span class="as-text">
+                <span class="as-prize">우수상 · 2025.10</span>
+                <strong class="as-name">순천시 인공지능(AI) 아이디어 공모전</strong>
+                <span class="as-idea">AI 기반 산업재해 예방 플랫폼</span>
+              </span>
+            </button>
+          </li>
+          <li>
+            <button class="award-strip-btn" type="button" aria-label="2025 해양시민 활동 아이디어 공모전 우수상 상장 크게 보기">
+              <img src="/images/award/award-kmi-barrierfree.jpg" alt="2025 해양시민 활동 아이디어 공모전 우수상 상장" width="1000" height="1414" />
+              <span class="as-text">
+                <span class="as-prize">우수상 · 2025.12 · KMI</span>
+                <strong class="as-name">2025 해양시민 활동 아이디어 공모전</strong>
+                <span class="as-idea">배리어프리 해변 지도 (무장애 연안이용)</span>
+              </span>
+            </button>
+          </li>
+          <li>
+            <button class="award-strip-btn" type="button" aria-label="2026년도 농촌관광 아이디어 경진대회 우수상 상장 크게 보기">
+              <img src="/images/award/award-rural-tourism.jpg" alt="2026년도 농촌관광 아이디어 경진대회 우수상 상장" width="1000" height="1414" />
+              <span class="as-text">
+                <span class="as-prize">우수상 · 2026.07</span>
+                <strong class="as-name">2026 농촌관광 아이디어 경진대회</strong>
+                <span class="as-idea">마지막 장인, 다음 세대를 만나다</span>
+              </span>
+            </button>
+          </li>
+          <li>
+            <button class="award-strip-btn" type="button" aria-label="2026학년도 내일의 솔루션 캡스톤디자인 교내 공모전 장려상 표창장 크게 보기">
+              <img src="/images/award/award-capstone-tomorrow.jpg" alt="2026학년도 「내일의 솔루션」 캡스톤디자인 교내 공모전 장려상 표창장" width="1000" height="1414" />
+              <span class="as-text">
+                <span class="as-prize">장려상 · 2026.11 · 팀장</span>
+                <strong class="as-name">2026 「내일의 솔루션」 캡스톤디자인 교내 공모전</strong>
+                <span class="as-idea">Radar Safe</span>
+              </span>
+            </button>
+          </li>
+        </ol>
+
+        <div class="hero-featured" aria-label="대표 프로젝트 바로가기">
+          <a class="feat-link" href="#proj-namutalk">
+            <span class="feat-label">대표 프로젝트 · 서비스 기획 · 개인</span>
+            <strong class="feat-title">나무톡</strong>
+            <span class="feat-desc">조부모·부모·아이 3대가 함께 키우는 우리 가족 과일나무 서비스</span>
+            <span class="feat-go" aria-hidden="true">자세히 보기 →</span>
+          </a>
+          <a class="feat-link" href="#proj-radarsafe">
+            <span class="feat-label">대표 프로젝트 · 캡스톤 디자인 · 팀장</span>
+            <strong class="feat-title">Radar Safe</strong>
+            <span class="feat-desc">밤에 혼자 귀가하는 학생을 위한 안전 앱 · 교내 공모전 장려상</span>
+            <span class="feat-go" aria-hidden="true">자세히 보기 →</span>
+          </a>
         </div>
-        <dl class="stats-row" aria-label="숫자로 보는 김태진">
-          <div><dt>프로젝트</dt><dd><span id="project-count">9</span>개</dd></div>
-          <div><dt>수상</dt><dd>4회</dd></div>
-          <div><dt>테스트케이스</dt><dd>200+</dd></div>
-          <div><dt>설계 문서</dt><dd class="dd-text">SRS · 유스케이스 · DFD</dd></div>
-        </dl>
       </div>
     </section>
 
@@ -96,7 +144,7 @@
 
         <div class="project-grid">
           <!-- 1. Radar Safe (큰 카드) -->
-          <article class="card card-featured project-card" data-cats="기획 개발 QA·테스트 AI">
+          <article id="proj-radarsafe" class="card card-featured project-card" data-cats="기획 개발 QA·테스트 AI">
             <div class="card-shots">
               <img src="/images/projects/thumb-radarsafe2.png" alt="레이더세이프 위험 레이더 화면: 지금, 내 주변 제보를 지도에 표시" width="648" height="1430" loading="lazy" />
               <img src="/images/projects/thumb-radarsafe1.png" alt="레이더세이프 잠금화면 지구본: 귀가동행 중 근처 제보와 도착 예정 시간 표시" width="766" height="1290" loading="lazy" />
@@ -107,32 +155,42 @@
             </div>
             <h3 class="card-title">Radar Safe</h3>
             <ul class="fields" aria-label="분야"><li>기획</li><li>개발</li><li>QA·테스트</li><li>AI</li></ul>
-            <p class="card-desc">Flutter 기반 모바일 안전 앱. 온디바이스 모델과 규칙 기반 로직을 결합한 위험 분류 파이프라인으로 사용자의 안전을 돕습니다. 팀장으로서 요구사항 정의부터 아키텍처 설계, 백엔드 구현, 최종 발표까지 이끌었습니다.</p>
-            <div class="card-cols">
-              <div>
-                <h4>담당 역할</h4>
-                <ul class="list">
-                  <li>팀 리딩 · 일정과 역할 분담</li>
-                  <li>시스템 아키텍처 설계</li>
-                  <li>백엔드 개발</li>
-                  <li>요구사항 명세서(SRS) · 유스케이스 · DFD</li>
-                  <li>최종 발표</li>
+            <dl class="pir">
+              <div><dt>문제</dt><dd>재학생 50명 중 74%가 밤 귀가가 불안하지만, 80%는 안전 서비스를 써 본 적이 없었습니다.</dd></div>
+              <div><dt>아이디어</dt><dd>위치를 서버에 남기지 않는 귀가동행, 밤길 위험 제보 레이더, 안심경로를 한 앱에 담았습니다.</dd></div>
+              <div><dt>결과</dt><dd>교내 캡스톤디자인 공모전 장려상 · 제보 사진 AI 정확도 91.1% · 자동 테스트 180개 PASS(팀)</dd></div>
+            </dl>
+            <details class="card-more">
+              <summary>기술 상세 보기</summary>
+              <div class="card-more-body">
+                <p class="card-desc">Flutter 기반 모바일 안전 앱. 온디바이스 모델과 규칙 기반 로직을 결합한 위험 분류 파이프라인으로 사용자의 안전을 돕습니다. 팀장으로서 요구사항 정의부터 아키텍처 설계, 백엔드 구현, 최종 발표까지 이끌었습니다.</p>
+                <div class="card-cols">
+                  <div>
+                    <h4>담당 역할</h4>
+                    <ul class="list">
+                      <li>팀 리딩 · 일정과 역할 분담</li>
+                      <li>시스템 아키텍처 설계</li>
+                      <li>백엔드 개발</li>
+                      <li>요구사항 명세서(SRS) · 유스케이스 · DFD</li>
+                      <li>최종 발표</li>
+                    </ul>
+                  </div>
+                  <div>
+                    <h4>기술 포인트</h4>
+                    <ul class="list">
+                      <li>Clean Architecture 4계층 구조</li>
+                      <li>Firestore 캐싱 전략</li>
+                      <li>위험 분류 파이프라인 (TFLite + 규칙 기반)</li>
+                      <li>Claude API 연동</li>
+                    </ul>
+                  </div>
+                </div>
+                <ul class="tags">
+                  <li>Flutter</li><li>Dart</li><li>Firebase</li><li>TFLite</li><li>Claude API</li>
                 </ul>
+                <p class="card-docs"><strong>설계 문서</strong> 요구사항 명세서, 최종보고서(1학기 캡스톤)</p>
               </div>
-              <div>
-                <h4>기술 포인트</h4>
-                <ul class="list">
-                  <li>Clean Architecture 4계층 구조</li>
-                  <li>Firestore 캐싱 전략</li>
-                  <li>위험 분류 파이프라인 (TFLite + 규칙 기반)</li>
-                  <li>Claude API 연동</li>
-                </ul>
-              </div>
-            </div>
-            <ul class="tags">
-              <li>Flutter</li><li>Dart</li><li>Firebase</li><li>TFLite</li><li>Claude API</li>
-            </ul>
-            <p class="card-docs"><strong>설계 문서</strong> 요구사항 명세서, 최종보고서(1학기 캡스톤)</p>
+            </details>
             <div class="card-links">
               <a class="btn btn-primary btn-sm" href="/radarsafe/" target="_blank" rel="noopener noreferrer">시연 화면 체험하기 ↗</a>
               <a class="btn btn-ghost btn-sm" href="/radarsafe-demo.pdf" target="_blank" rel="noopener noreferrer">앱 시연 화면 PDF ↗</a>
@@ -140,7 +198,7 @@
           </article>
 
           <!-- 2. 나무톡 (큰 카드) -->
-          <article class="card card-featured project-card" data-cats="기획 AI">
+          <article id="proj-namutalk" class="card card-featured project-card" data-cats="기획 AI">
             <img class="card-thumb" src="/images/projects/thumb-namutalk.jpg" alt="나무톡 소개 사이트 첫 화면: 조부모·부모·아이가 함께 키우는 우리 가족 나무" width="1200" height="750" loading="lazy" />
             <div class="card-head">
               <span class="badge">IT 서비스 기획 · 개인</span>
@@ -148,31 +206,41 @@
             </div>
             <h3 class="card-title">나무톡</h3>
             <ul class="fields" aria-label="분야"><li>기획</li><li>AI</li></ul>
-            <p class="card-desc">조부모 · 부모 · 아이 3대가 함께 키우는 <strong>우리 가족 과일나무</strong> 서비스. 가족이 농장의 과일나무 한 그루를 함께 돌보며 나무와 대화하고, 열매와 성장 기록을 나누는 경험을 기획했습니다.</p>
-            <div class="card-cols">
-              <div>
-                <h4>핵심 기능</h4>
-                <ul class="list">
-                  <li>과일 · 농장 선택</li>
-                  <li>AI 나무대화 (RAG 기반)</li>
-                  <li>오늘의 나무 컨디션 (기상청 날씨 API)</li>
-                  <li>우리 가족 열매</li>
-                  <li>6개월 나무 그림책</li>
+            <dl class="pir">
+              <div><dt>문제</dt><dd>조부모·부모·아이 3대 가족을 하나로 잇는 세대 연결 서비스를 기획했습니다.</dd></div>
+              <div><dt>아이디어</dt><dd>가족이 농장의 과일나무 한 그루를 함께 키우며 AI로 나무와 대화하고, 실제 날씨로 나무 상태를 보여 줍니다.</dd></div>
+              <div><dt>결과</dt><dd>서비스 기획서·소개 사이트 직접 제작 · 가족 분담 결제 + 제휴 광고 수익 모델 설계</dd></div>
+            </dl>
+            <details class="card-more">
+              <summary>기술 상세 보기</summary>
+              <div class="card-more-body">
+                <p class="card-desc">조부모 · 부모 · 아이 3대가 함께 키우는 <strong>우리 가족 과일나무</strong> 서비스. 가족이 농장의 과일나무 한 그루를 함께 돌보며 나무와 대화하고, 열매와 성장 기록을 나누는 경험을 기획했습니다.</p>
+                <div class="card-cols">
+                  <div>
+                    <h4>핵심 기능</h4>
+                    <ul class="list">
+                      <li>과일 · 농장 선택</li>
+                      <li>AI 나무대화 (RAG 기반)</li>
+                      <li>오늘의 나무 컨디션 (기상청 날씨 API)</li>
+                      <li>우리 가족 열매</li>
+                      <li>6개월 나무 그림책</li>
+                    </ul>
+                  </div>
+                  <div>
+                    <h4>기획 포인트</h4>
+                    <ul class="list">
+                      <li>3대 가족을 잇는 세대 연결 콘셉트</li>
+                      <li>공공데이터(기상청 API)로 실제 나무 상태 반영</li>
+                      <li>가족 분담 결제 + 제휴 광고 수익 모델</li>
+                      <li>서비스 기획서 · 소개 사이트 직접 제작</li>
+                    </ul>
+                  </div>
+                </div>
+                <ul class="tags">
+                  <li>서비스 기획</li><li>RAG</li><li>기상청 날씨 API</li><li>수익 모델</li><li>HTML/CSS/JS</li>
                 </ul>
               </div>
-              <div>
-                <h4>기획 포인트</h4>
-                <ul class="list">
-                  <li>3대 가족을 잇는 세대 연결 콘셉트</li>
-                  <li>공공데이터(기상청 API)로 실제 나무 상태 반영</li>
-                  <li>가족 분담 결제 + 제휴 광고 수익 모델</li>
-                  <li>서비스 기획서 · 소개 사이트 직접 제작</li>
-                </ul>
-              </div>
-            </div>
-            <ul class="tags">
-              <li>서비스 기획</li><li>RAG</li><li>기상청 날씨 API</li><li>수익 모델</li><li>HTML/CSS/JS</li>
-            </ul>
+            </details>
             <div class="card-links">
               <a class="btn btn-primary btn-sm" href="https://namutalk-site.vercel.app" target="_blank" rel="noopener noreferrer">사이트 보기 ↗</a>
               <a class="btn btn-ghost btn-sm" href="https://namutalk-site.vercel.app/namutalk-plan.pdf" target="_blank" rel="noopener noreferrer">기획서 보기 ↗</a>
@@ -187,17 +255,27 @@
             </div>
             <h3 class="card-title">올리브영 앱 리디자인</h3>
             <ul class="fields" aria-label="분야"><li>디자인</li><li>기획</li></ul>
-            <p class="card-desc">Figma로 진행한 올리브영 앱 리디자인. AS-IS 분석에서 출발해 사용자 흐름을 다시 설계하고 브랜드 아이덴티티를 화면 전반에 반영했습니다.</p>
-            <h4>담당 역할</h4>
-            <ul class="list">
-              <li>AS-IS 분석 · 디자인 리서치</li>
-              <li>유저 플로우 · 와이어프레임 · UI 디자인</li>
-              <li>유저 플로우에 '마음에 드는 상품 선택' 단계 추가</li>
-              <li>앱 아이콘 · 마스코트로 브랜드 아이덴티티 반영</li>
-            </ul>
-            <ul class="tags">
-              <li>Figma</li><li>UX 리서치</li><li>User Flow</li><li>Wireframe</li><li>UI Design</li>
-            </ul>
+            <dl class="pir">
+              <div><dt>문제</dt><dd>기존 앱을 AS-IS 분석과 디자인 리서치로 점검해 이용 흐름의 개선점을 찾았습니다.</dd></div>
+              <div><dt>아이디어</dt><dd>유저 플로우에 '마음에 드는 상품 선택' 단계를 넣고, 앱 아이콘·마스코트로 브랜드를 반영했습니다.</dd></div>
+              <div><dt>결과</dt><dd>유저 플로우 → 와이어프레임 → UI 디자인까지 Figma로 완성</dd></div>
+            </dl>
+            <details class="card-more">
+              <summary>기술 상세 보기</summary>
+              <div class="card-more-body">
+                <p class="card-desc">Figma로 진행한 올리브영 앱 리디자인. AS-IS 분석에서 출발해 사용자 흐름을 다시 설계하고 브랜드 아이덴티티를 화면 전반에 반영했습니다.</p>
+                <h4>담당 역할</h4>
+                <ul class="list">
+                  <li>AS-IS 분석 · 디자인 리서치</li>
+                  <li>유저 플로우 · 와이어프레임 · UI 디자인</li>
+                  <li>유저 플로우에 '마음에 드는 상품 선택' 단계 추가</li>
+                  <li>앱 아이콘 · 마스코트로 브랜드 아이덴티티 반영</li>
+                </ul>
+                <ul class="tags">
+                  <li>Figma</li><li>UX 리서치</li><li>User Flow</li><li>Wireframe</li><li>UI Design</li>
+                </ul>
+              </div>
+            </details>
             <div class="card-links">
               <a class="btn btn-ghost btn-sm" href="https://www.figma.com/design/cSwpTXXp9DXqws5uiXp0zI/%EC%98%AC%EB%A6%AC%EB%B8%8C%EC%98%81-%EB%A6%AC%EB%94%94%EC%9E%90%EC%9D%B8_%EA%B9%80%ED%83%9C%EC%A7%84_4-10%EC%A3%BC%EC%B0%A8-%EA%B3%BC%EC%A0%9C?node-id=69-531" target="_blank" rel="noopener noreferrer">Figma 보기 ↗</a>
             </div>
@@ -210,16 +288,26 @@
             </div>
             <h3 class="card-title">Roblox AI NPC 챗봇</h3>
             <ul class="fields" aria-label="분야"><li>개발</li><li>AI</li></ul>
-            <p class="card-desc">Roblox Studio와 AI를 MCP로 연결해, 플레이어와 대화하는 NPC와 RAG 기반 지식 응답 기능을 구현했습니다.</p>
-            <h4>담당 역할</h4>
-            <ul class="list">
-              <li>MCP로 Roblox Studio ↔ AI 연결</li>
-              <li>대화형 NPC 구현</li>
-              <li>RAG 기반 응답</li>
-            </ul>
-            <ul class="tags">
-              <li>Roblox Studio</li><li>MCP</li><li>RAG</li><li>LLM API</li>
-            </ul>
+            <dl class="pir">
+              <div><dt>문제</dt><dd>게임 NPC가 플레이어와 대화하고, 지식 문서를 근거로 답하게 만들고자 했습니다.</dd></div>
+              <div><dt>아이디어</dt><dd>MCP로 Roblox Studio와 AI를 연결하고, 문서를 찾아 답하는 RAG를 적용했습니다.</dd></div>
+              <div><dt>결과</dt><dd>플레이어와 대화하는 NPC와 RAG 기반 응답 기능 구현</dd></div>
+            </dl>
+            <details class="card-more">
+              <summary>기술 상세 보기</summary>
+              <div class="card-more-body">
+                <p class="card-desc">Roblox Studio와 AI를 MCP로 연결해, 플레이어와 대화하는 NPC와 RAG 기반 지식 응답 기능을 구현했습니다.</p>
+                <h4>담당 역할</h4>
+                <ul class="list">
+                  <li>MCP로 Roblox Studio ↔ AI 연결</li>
+                  <li>대화형 NPC 구현</li>
+                  <li>RAG 기반 응답</li>
+                </ul>
+                <ul class="tags">
+                  <li>Roblox Studio</li><li>MCP</li><li>RAG</li><li>LLM API</li>
+                </ul>
+              </div>
+            </details>
           </article>
         </div>
 
@@ -229,36 +317,86 @@
             <div class="card-head"><span class="badge">Radar Safe · 팀</span></div>
             <h3 class="card-title">Radar Safe 테스트 프로젝트</h3>
             <ul class="fields" aria-label="분야"><li>QA·테스트</li></ul>
-            <p class="card-desc">Radar Safe 팀의 품질 관리. 테스트케이스 220개와 결함 9건 수정, 자동 테스트 180개 PASS, 실기기 테스트 목록 정리.</p>
-            <ul class="tags"><li>테스트케이스</li><li>flutter_test</li><li>Firebase Emulator</li><li>결함 관리</li></ul>
+            <dl class="pir">
+              <div><dt>문제</dt><dd>Radar Safe 앱의 품질을 팀 단위로 확인해야 했습니다.</dd></div>
+              <div><dt>아이디어</dt><dd>테스트케이스, Firebase 에뮬레이터 자동 테스트, 실기기 테스트 목록으로 나눠 검증했습니다.</dd></div>
+              <div><dt>결과</dt><dd>테스트케이스 220개 · 결함 9건 수정 후 재테스트 PASS · 자동 테스트 180개 PASS(팀)</dd></div>
+            </dl>
+            <details class="card-more">
+              <summary>기술 상세 보기</summary>
+              <div class="card-more-body">
+                <p class="card-desc">Radar Safe 팀의 품질 관리. 테스트케이스 220개와 결함 9건 수정, 자동 테스트 180개 PASS, 실기기 테스트 목록 정리.</p>
+                <ul class="tags"><li>테스트케이스</li><li>flutter_test</li><li>Firebase Emulator</li><li>결함 관리</li></ul>
+              </div>
+            </details>
           </article>
           <article class="card card-compact project-card" data-cats="기획 개발 디자인">
             <div class="card-head"><span class="badge">웹프로그래밍 · 개인</span></div>
             <h3 class="card-title">EMO-LOG</h3>
             <ul class="fields" aria-label="분야"><li>기획</li><li>개발</li><li>디자인</li></ul>
-            <p class="card-desc">오늘의 감정을 고르고 짧게 기록하는 감성 다이어리 웹 앱. 기획·화면 설계·개발·발표 자료까지 혼자 맡았습니다.</p>
-            <ul class="tags"><li>Vanilla JS SPA</li><li>localStorage</li><li>Canvas API</li><li>Web Audio API</li></ul>
+            <dl class="pir">
+              <div><dt>문제</dt><dd>오늘의 감정을 가볍게 고르고 짧게 기록할 곳을 만들고자 했습니다.</dd></div>
+              <div><dt>아이디어</dt><dd>고른 감정에 따라 배경 파티클과 멜로디가 바뀌는 다이어리를 프레임워크 없이 만들었습니다.</dd></div>
+              <div><dt>결과</dt><dd>기획·화면 설계·개발·발표 자료까지 혼자 완성</dd></div>
+            </dl>
+            <details class="card-more">
+              <summary>기술 상세 보기</summary>
+              <div class="card-more-body">
+                <p class="card-desc">오늘의 감정을 고르고 짧게 기록하는 감성 다이어리 웹 앱. 기획·화면 설계·개발·발표 자료까지 혼자 맡았습니다.</p>
+                <ul class="tags"><li>Vanilla JS SPA</li><li>localStorage</li><li>Canvas API</li><li>Web Audio API</li></ul>
+              </div>
+            </details>
           </article>
           <article class="card card-compact project-card" data-cats="기획 개발 AI">
             <div class="card-head"><span class="badge">개인</span></div>
             <h3 class="card-title">프로필 웹사이트</h3>
             <ul class="fields" aria-label="분야"><li>기획</li><li>개발</li><li>AI</li></ul>
-            <p class="card-desc">지금 보고 있는 이 사이트. 기획서 작성부터 ChatGPT API 챗봇, 문서 기반 RAG, Vercel 배포까지 직접 만들었습니다.</p>
-            <ul class="tags"><li>ChatGPT API</li><li>RAG</li><li>Node.js</li><li>Vercel</li></ul>
+            <dl class="pir">
+              <div><dt>문제</dt><dd>프로필 문서의 내용을 방문자가 대화로 바로 확인할 수 있게 하고자 했습니다.</dd></div>
+              <div><dt>아이디어</dt><dd>ChatGPT API 챗봇이 프로필 문서를 찾아 근거로 답하는 RAG를 적용했습니다.</dd></div>
+              <div><dt>결과</dt><dd>기획서 작성부터 Vercel 배포까지 직접 제작 · 지금 보고 있는 이 사이트</dd></div>
+            </dl>
+            <details class="card-more">
+              <summary>기술 상세 보기</summary>
+              <div class="card-more-body">
+                <p class="card-desc">지금 보고 있는 이 사이트. 기획서 작성부터 ChatGPT API 챗봇, 문서 기반 RAG, Vercel 배포까지 직접 만들었습니다.</p>
+                <ul class="tags"><li>ChatGPT API</li><li>RAG</li><li>Node.js</li><li>Vercel</li></ul>
+              </div>
+            </details>
           </article>
           <article class="card card-compact project-card" data-cats="개발 AI">
             <div class="card-head"><span class="badge">수업 실습 · 개인</span></div>
             <h3 class="card-title">Excel MCP 재고관리 AI</h3>
             <ul class="fields" aria-label="분야"><li>개발</li><li>AI</li></ul>
-            <p class="card-desc">엑셀 재고표를 AI가 조회·수정하도록 MCP 서버(도구 3개: 전체 재고·부족 재고·재고 수정)와 로컬 웹 화면을 만들었습니다.</p>
-            <ul class="tags"><li>Python</li><li>MCP 서버</li><li>openpyxl</li><li>로컬 웹</li></ul>
+            <dl class="pir">
+              <div><dt>문제</dt><dd>엑셀로 관리하는 재고표를 AI가 직접 조회·수정할 수 있게 하고자 했습니다.</dd></div>
+              <div><dt>아이디어</dt><dd>Python MCP 서버로 AI가 쓸 도구 3개(전체 재고·부족 재고·재고 수정)를 만들었습니다.</dd></div>
+              <div><dt>결과</dt><dd>AI 재고 도구 3개와 재고 현황 로컬 웹 화면 동작</dd></div>
+            </dl>
+            <details class="card-more">
+              <summary>기술 상세 보기</summary>
+              <div class="card-more-body">
+                <p class="card-desc">엑셀 재고표를 AI가 조회·수정하도록 MCP 서버(도구 3개: 전체 재고·부족 재고·재고 수정)와 로컬 웹 화면을 만들었습니다.</p>
+                <ul class="tags"><li>Python</li><li>MCP 서버</li><li>openpyxl</li><li>로컬 웹</li></ul>
+              </div>
+            </details>
           </article>
           <article class="card card-compact project-card" data-cats="디자인 개발">
             <div class="card-head"><span class="badge">HTML</span></div>
             <h3 class="card-title">소프트웨어공학과 홍보 포스터</h3>
             <ul class="fields" aria-label="분야"><li>디자인</li><li>개발</li></ul>
-            <p class="card-desc">소프트웨어공학과를 알리는 홍보 포스터를 HTML로 제작했습니다.</p>
-            <ul class="tags"><li>HTML</li><li>CSS</li></ul>
+            <dl class="pir">
+              <div><dt>문제</dt><dd>소프트웨어공학과를 알리는 홍보물이 필요했습니다.</dd></div>
+              <div><dt>아이디어</dt><dd>홍보 포스터를 HTML·CSS로 직접 만들었습니다.</dd></div>
+              <div><dt>결과</dt><dd>소프트웨어공학과 홍보 포스터 완성</dd></div>
+            </dl>
+            <details class="card-more">
+              <summary>기술 상세 보기</summary>
+              <div class="card-more-body">
+                <p class="card-desc">소프트웨어공학과를 알리는 홍보 포스터를 HTML로 제작했습니다.</p>
+                <ul class="tags"><li>HTML</li><li>CSS</li></ul>
+              </div>
+            </details>
           </article>
         </div>
       </div>
