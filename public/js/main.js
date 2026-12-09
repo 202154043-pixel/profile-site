@@ -45,7 +45,7 @@ document.querySelectorAll('.section-title, .about-body, .card, .skill-group, .co
 // Award certificate lightbox
 const lightbox = document.querySelector('.lightbox');
 const lightboxImg = lightbox.querySelector('.lightbox-img');
-document.querySelectorAll('.award-thumb, .award-strip-btn').forEach((btn) => {
+document.querySelectorAll('.award-thumb').forEach((btn) => {
   btn.addEventListener('click', () => {
     const img = btn.querySelector('img');
     lightboxImg.src = img.src;

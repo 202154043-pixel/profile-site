@@ -46,7 +46,7 @@ h1, h2, h3, h4 { margin: 0; line-height: 1.3; letter-spacing: -0.02em; text-wrap
 p { margin: 0; overflow-wrap: break-word; }
 /* 본문 한 줄 최대 약 38~40자 (한글 1자 ≈ 1em) */
 :root { --measure: 39em; }
-.hero-sub, .about-body p, .contact-sub, .card-desc, .award-card .card-desc { max-width: var(--measure); line-height: 1.6; text-wrap: pretty; }
+.hero-sub, .about-body p, .contact-sub, .card-desc { max-width: var(--measure); line-height: 1.6; text-wrap: pretty; }
 .list li, .facts dd { line-height: 1.6; }
 ul { margin: 0; padding: 0; list-style: none; }
 
@@ -106,7 +106,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .award-strip-btn {
   width: 100%; height: 100%; display: flex; gap: 14px; align-items: flex-start; text-align: left;
   padding: 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface);
-  color: var(--text); font: inherit; cursor: zoom-in; transition: border-color 0.15s, transform 0.15s;
+  color: var(--text); font: inherit; cursor: pointer; transition: border-color 0.15s, transform 0.15s;
 }
 .award-strip-btn:hover { border-color: var(--text); transform: translateY(-2px); }
 .award-strip-btn:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
@@ -284,25 +284,32 @@ ul { margin: 0; padding: 0; list-style: none; }
 }
 
 /* Awards */
-.award-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; } /* 4건 → 2×2 */
-.award-card { gap: 12px; padding: 20px 20px 28px; height: 100%; }
+/* 수상: 상장 이미지 옆(모바일은 아래)에 문제 → 아이디어 → 결과 */
+.section-sub { margin: -36px 0 48px; font-size: 1.1rem; color: var(--text-muted); }
+.award-grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
+.award-card {
+  display: grid; grid-template-columns: 220px 1fr; gap: 32px; align-items: start;
+  padding: 24px; scroll-margin-top: 32px; /* html의 scroll-padding-top(헤더 높이)에 더해짐 */
+}
+.award-card:target { border-color: var(--text); }
 .award-thumb {
   display: flex; align-items: center; justify-content: center;
-  aspect-ratio: 4 / 3; margin-bottom: 8px; padding: 16px;
-  background: var(--bg-alt); border: 0; border-radius: calc(var(--radius) - 6px);
+  aspect-ratio: 1000 / 1414; padding: 0;
+  background: var(--bg-alt); border: 0; border-radius: calc(var(--radius) - 8px);
   cursor: zoom-in; overflow: hidden;
 }
 .award-thumb img {
-  /* 4장 모두 같은 A4 세로 비율·같은 높이로 표시 */
-  height: 100%; width: auto; max-width: 100%; aspect-ratio: 1000 / 1414; object-fit: cover; background: #fff;
-  border-radius: 4px; box-shadow: 0 4px 16px rgba(16, 24, 40, 0.14);
+  width: 100%; height: 100%; object-fit: cover; background: #fff;
+  border: 1px solid var(--border); border-radius: calc(var(--radius) - 8px);
   transition: transform 0.3s ease;
 }
-.award-thumb:hover img { transform: scale(1.04); }
-.award-thumb:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.award-title { font-size: 1.12rem; font-weight: 800; }
-.award-card .card-desc { font-size: 1rem; }
-.award-card .card-desc strong { display: block; color: var(--text); font-weight: 600; margin-bottom: 4px; }
+.award-thumb:hover img { transform: scale(1.03); }
+.award-thumb:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.award-body { display: flex; flex-direction: column; gap: 6px; padding-top: 4px; }
+.award-prize { font-size: 0.85rem; font-weight: 700; color: var(--text-muted); }
+.award-title { font-size: 1.45rem; font-weight: 800; }
+.award-contest { font-size: 1rem; color: var(--text-muted); margin-bottom: 14px; }
+.award-body .pir { gap: 14px; padding-top: 18px; border-top: 1px solid var(--border); }
 
 .lightbox {
   width: 100%; height: 100%; max-width: none; max-height: none;
@@ -360,7 +367,7 @@ ul { margin: 0; padding: 0; list-style: none; }
   .skill-grid { grid-template-columns: repeat(2, 1fr); }
   .more-grid { grid-template-columns: repeat(2, 1fr); }
   .award-strip { grid-template-columns: repeat(2, 1fr); }
-  .award-grid { grid-template-columns: repeat(2, 1fr); }
+  .award-card { grid-template-columns: 160px 1fr; gap: 24px; }
 }
 
 @media (max-width: 720px) {
@@ -398,6 +405,11 @@ ul { margin: 0; padding: 0; list-style: none; }
   .section { padding: 88px 0; }
   .section-title { margin-bottom: 40px; }
   .project-grid, .card-cols, .skill-grid, .award-grid, .contact-links, .more-grid { grid-template-columns: 1fr; }
+  .section-sub { margin: -28px 0 32px; font-size: 1rem; }
+  .award-card { grid-template-columns: 1fr; gap: 16px; padding: 16px 16px 24px; }
+  .award-thumb { aspect-ratio: 4 / 3; padding: 16px; }
+  .award-thumb img { width: auto; max-width: 100%; aspect-ratio: 1000 / 1414; }
+  .award-title { font-size: 1.3rem; }
   .filter-bar { margin-top: -28px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
   .filter-bar::-webkit-scrollbar { display: none; }
   .filter-btn { flex: none; }
